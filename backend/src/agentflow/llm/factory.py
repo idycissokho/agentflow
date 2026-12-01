@@ -1,0 +1,65 @@
+"""Chat-model factory: the provider is chosen per agent block or by ``LLM_PROVIDER``."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from langchain_core.language_models import BaseChatModel
+
+from agentflow.core.config import Settings
+from agentflow.domain.workflow import AgentConfig, Provider
+
+LlmFactory = Callable[[AgentConfig], BaseChatModel]
+
+
+class LlmConfigurationError(Exception):
+    """The server cannot build the requested model (missing key, unknown provider)."""
+
+
+def available_providers(settings: Settings) -> frozenset[Provider]:
+    """Providers usable with the server credentials (Ollama needs no key)."""
+    providers: set[Provider] = {"ollama"}
+    if settings.google_api_key and settings.google_api_key.get_secret_value():
+        providers.add("google")
+    if settings.groq_api_key and settings.groq_api_key.get_secret_value():
+        providers.add("groq")
+    return frozenset(providers)
+
+
+def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
+    """Instantiate the chat model of an agent block (no network call at construction).
+
+    Raises:
+        LlmConfigurationError: if the provider's key is not configured.
+    """
+    provider = cfg.resolved_provider(settings.llm_provider)
+    if provider == "ollama":
+        from langchain_ollama import ChatOllama
+
+        return ChatOllama(
+            model=cfg.model, temperature=cfg.temperature, base_url=settings.ollama_base_url
+        )
+    key = settings.google_api_key if provider == "google" else settings.groq_api_key
+    if key is None or not key.get_secret_value():
+        variable = "GOOGLE_API_KEY" if provider == "google" else "GROQ_API_KEY"
+        raise LlmConfigurationError(
+            f"Aucune clé configurée pour le fournisseur « {provider} » ({variable})."
+        )
+    if provider == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=cfg.model, temperature=cfg.temperature, google_api_key=key
+        )
+    from langchain_groq import ChatGroq
+
+    return ChatGroq(model_name=cfg.model, temperature=cfg.temperature, groq_api_key=key)
+
+
+def make_llm_factory(settings: Settings) -> LlmFactory:
+    """Bind the factory to the server settings (replaced by the fake model in tests)."""
+
+    def factory(cfg: AgentConfig) -> BaseChatModel:
+        return create_chat_model(cfg, settings)
+
+    return factory
