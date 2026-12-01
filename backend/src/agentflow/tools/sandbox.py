@@ -149,11 +149,11 @@ class Sandbox:
     def resolve_file(self, relative: str) -> Path:
         """Resolve an existing file whose extension is allowed."""
         target = self.resolve(relative)
-        if not target.exists():
-            raise SandboxError(f"Fichier introuvable : {relative.strip()}")
         if target.is_dir():
             raise SandboxError(f"« {relative.strip()} » est un dossier, pas un fichier.")
         self.check_extension(target)
+        if not target.exists():
+            raise SandboxError(f"Fichier introuvable : {relative.strip()}")
         return target
 
     def resolve_dir(self, relative: str) -> Path:
