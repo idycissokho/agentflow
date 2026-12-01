@@ -267,6 +267,15 @@ Le format reprend `nodes` / `edges` de React Flow (`toObject()` côté front), e
 - `root` est **relatif à `WORKSPACE_DIR`** (variable serveur). Un `root` absolu ou contenant `..` est refusé.
   → Un utilisateur ne peut jamais pointer un outil hors du dossier de travail du serveur.
 - **Aucune clé API dans le JSON.** Les clés vivent uniquement dans l'environnement du serveur.
+- `viewport` (`{x, y, zoom}`) est optionnel au niveau du workflow : il permet de restaurer la vue du canevas (F5).
+- Les champs ajoutés par React Flow sur les nœuds et arêtes (`measured`, `selected`, `animated`…) sont **ignorés** ;
+  `extra="forbid"` s'applique aux configurations (`data`) et à l'enveloppe du workflow.
+- `model` peut être vide pour permettre d'**enregistrer un brouillon** : c'est `validate_workflow` qui signale
+  `MODEL_MISSING` sur le bloc (sinon le code ne pourrait jamais apparaître).
+- Un `root` absolu ou contenant `..` est refusé dès Pydantic (`422`) ; l'existence du dossier et l'évasion par lien
+  symbolique sont signalées par la validation sémantique (`ROOT_NOT_FOUND` / `ROOT_OUTSIDE_WORKSPACE`).
+- Les blocs outils héritent de `ToolConfig` (`root`, `human_review`, `has_operation()`) : la validation et le
+  compilateur les reconnaissent par ce type, ce qui permet d'ajouter un outil sans les modifier.
 
 ### Validation sémantique (`domain/validation.py`)
 

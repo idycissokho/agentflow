@@ -78,8 +78,9 @@ def test_args_are_described_in_french(tools: dict[str, BaseTool]) -> None:
 
 
 def test_invalid_root_fails_at_factory_time(workspace: Path) -> None:
+    # Pydantic already refuses this root; the sandbox is the second line of defence.
     with pytest.raises(SandboxError):
-        fabrique_excel("excel", ExcelConfig(root="../.."), workspace)
+        fabrique_excel("excel", ExcelConfig.model_construct(root="../.."), workspace)
 
 
 # ------------------------------------------------------------------ excel_lister_feuilles

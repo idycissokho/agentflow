@@ -76,7 +76,7 @@ def test_args_are_described(tools: dict[str, BaseTool]) -> None:
 
 def test_invalid_root_fails_at_factory_time(ws: Path) -> None:
     with pytest.raises(SandboxError):
-        fabrique_fs("fs", FsConfig(root="/etc"), ws)
+        fabrique_fs("fs", FsConfig.model_construct(root="/etc"), ws)  # bypass Pydantic
 
 
 # ------------------------------------------------------------------ fs_lister
