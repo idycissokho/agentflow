@@ -413,3 +413,20 @@ def test_chartsheet_is_not_a_data_sheet() -> None:
 
     with pytest.raises(ToolInputError, match="pas une feuille de données"):
         _sheet(wb, "Graphique", Worksheet)
+
+
+def test_concurrent_writes_on_same_workbook_are_serialized(
+    tools: dict[str, BaseTool], data: Path
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    write = tools["excel_ecrire_cellules"]
+
+    def put(i: int) -> str:
+        return ok(write, fichier=NOTES, feuille="Infos", cellules={f"E{i}": i})
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(put, range(1, 17)))
+
+    ws = load_workbook(data / NOTES)["Infos"]
+    assert [ws[f"E{i}"].value for i in range(1, 17)] == list(range(1, 17))
