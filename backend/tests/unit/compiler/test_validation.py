@@ -258,3 +258,14 @@ def test_every_issue_is_reported_at_once(check: Callable[..., list[ValidationIss
         "ROOT_NOT_FOUND",
         "TOOL_NOT_CONNECTED",
     ]
+
+
+# ------------------------------------------------------------------ TOOL_DUPLICATE
+
+
+def test_tool_duplicate(check: Callable[..., list[ValidationIssue]]) -> None:
+    def mutate(d: dict[str, Any]) -> None:
+        d["nodes"].append({"id": "fs2", "type": "fs_tool", "data": {}})
+        d["edges"].append({"id": "e9", "source": "fs2", "target": "agent", "targetHandle": "tools"})
+
+    assert _codes(check(mutate)) == [("fs2", "TOOL_DUPLICATE")]

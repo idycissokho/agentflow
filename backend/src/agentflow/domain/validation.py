@@ -41,6 +41,14 @@ class ValidationIssue(BaseModel):
     severity: Severity = "error"
 
 
+class WorkflowInvalidError(Exception):
+    """Raised by the compiler when a workflow has blocking issues."""
+
+    def __init__(self, issues: list[ValidationIssue]) -> None:
+        super().__init__(f"Workflow invalide : {len(issues)} problème(s).")
+        self.issues = issues
+
+
 def is_valid(issues: Collection[ValidationIssue]) -> bool:
     """A workflow is runnable when no issue is an error (warnings are allowed)."""
     return all(i.severity != "error" for i in issues)
@@ -175,9 +183,19 @@ def validate_workflow(
                 )
             )
 
+    tool_types: set[str] = set()
     for node in wf.nodes:
         if not isinstance(node.data, ToolConfig):
             continue
+        if node.type in tool_types:
+            issues.append(
+                ValidationIssue(
+                    node_id=node.id,
+                    code="TOOL_DUPLICATE",
+                    message="Un seul bloc de ce type d'outil peut être utilisé par l'agent.",
+                )
+            )
+        tool_types.add(node.type)
         if node.id not in connected["tool"]:
             issues.append(
                 ValidationIssue(
