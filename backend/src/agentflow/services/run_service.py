@@ -175,12 +175,15 @@ class RunManager:
         if live is not None and live.task is not None:
             await live.task
 
-    async def subscribe(self, run_id: str, last_event_id: int = 0) -> AsyncIterator[str]:
-        """SSE stream: replay events after ``last_event_id``, then follow live with pings."""
-        sent = last_event_id
+    async def follow(self, run_id: str, after_seq: int = 0) -> AsyncIterator[RunEvent | None]:
+        """Replay events after ``after_seq``, then follow live; ``None`` marks a ping.
+
+        Stops after the ``end`` event, or when the run is not handled by this process.
+        """
+        sent = after_seq
         while True:
             for event in self.events(run_id, sent):
-                yield format_sse(event)
+                yield event
                 sent = event.seq
                 if event.event == "end":
                     return
@@ -194,7 +197,12 @@ class RunManager:
                         self._ping_seconds,
                     )
                 except TimeoutError:
-                    yield ": ping\n\n"
+                    yield None
+
+    async def subscribe(self, run_id: str, last_event_id: int = 0) -> AsyncIterator[str]:
+        """SSE stream: replay events after ``last_event_id``, then follow live with pings."""
+        async for event in self.follow(run_id, last_event_id):
+            yield format_sse(event) if event is not None else ": ping\n\n"
 
     # ------------------------------------------------------------------ internals
 
