@@ -9,8 +9,12 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi import FastAPI
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage
 
 from agentflow.core.config import Settings
+from agentflow.domain.workflow import AgentConfig
+from agentflow.llm.fake import FakeToolCallingModel
 from agentflow.main import create_app
 
 NOTES_XLSX = Path(__file__).resolve().parents[2] / "workspace" / "data" / "notes_M2GL.xlsx"
@@ -36,18 +40,43 @@ def settings(tmp_path: Path, workspace: Path) -> Settings:
         checkpoint_db=tmp_path / "checkpoints.db",
         google_api_key=None,
         groq_api_key=None,
+        sse_ping_seconds=0.05,
     )
 
 
+class Script:
+    """Scripted answers of the fake model used by the application under test."""
+
+    def __init__(self) -> None:
+        self.responses: list[AIMessage] = []
+        self.model: BaseChatModel | None = None
+        self.error: Exception | None = None
+
+    def factory(self, _cfg: AgentConfig) -> BaseChatModel:
+        """LLM factory injected into ``create_app``: a fresh fake on each compilation."""
+        if self.error is not None:
+            raise self.error
+        return self.model or FakeToolCallingModel(responses=list(self.responses))
+
+
 @pytest.fixture
-def app(settings: Settings) -> FastAPI:
-    """A fresh application bound to the test settings."""
-    return create_app(settings)
+def script() -> Script:
+    """Set ``script.responses`` (or ``script.model``) before starting a run."""
+    return Script()
+
+
+@pytest.fixture
+def app(settings: Settings, script: Script) -> FastAPI:
+    """A fresh application bound to the test settings and the scripted model."""
+    return create_app(settings, llm_factory=script.factory)
 
 
 @pytest.fixture
 async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
-    """Async HTTP client talking to the app in-process (no network)."""
+    """Async HTTP client talking to the app in-process (no network), lifespan included."""
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=transport, base_url="http://test") as c,
+    ):
         yield c
