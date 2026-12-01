@@ -7,7 +7,7 @@ FRONT := frontend
 UV := cd $(BACK) && uv run
 HAS_FRONT := $(wildcard $(FRONT)/package.json)
 
-.PHONY: install dev dev-back lint format typecheck test types demo clean
+.PHONY: install dev dev-back dev-front lint format typecheck test demo reference clean
 
 install: ## Installe les dépendances back (+ front si présent)
 	cd $(BACK) && uv sync
@@ -53,6 +53,12 @@ test: ## Tests avec couverture (pytest + vitest)
 ifneq ($(HAS_FRONT),)
 	cd $(FRONT) && npm test -- --run
 endif
+
+demo: ## Scénario de démo avec le vrai LLM (.env), validations dans le terminal
+	$(UV) python -m agentflow.demo
+
+reference: ## Classement de référence calculé en Python
+	$(UV) python ../scripts/reference_moyennes.py
 
 clean: ## Supprime les caches
 	rm -rf $(BACK)/.pytest_cache $(BACK)/.mypy_cache $(BACK)/.ruff_cache $(BACK)/.coverage

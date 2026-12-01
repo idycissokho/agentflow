@@ -18,6 +18,7 @@ dist/
 build/
 
 # Données locales
+demo-workspace/
 *.db
 *.db-journal
 *.db-wal
