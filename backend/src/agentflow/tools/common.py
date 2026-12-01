@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import logging
+import threading
 from collections.abc import Callable
 from typing import ParamSpec
 
@@ -15,6 +16,9 @@ from agentflow.tools.sandbox import SandboxError
 logger = logging.getLogger(__name__)
 
 P = ParamSpec("P")
+
+_TOOL_LOCK = threading.Lock()
+"""Serializes tool executions process-wide: two writes on one workbook never interleave."""
 
 
 class ToolInputError(Exception):
@@ -31,7 +35,8 @@ def guarded(func: Callable[P, str]) -> Callable[P, str]:
     @functools.wraps(func)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> str:
         try:
-            return func(*args, **kwargs)
+            with _TOOL_LOCK:
+                return func(*args, **kwargs)
         except (SandboxError, ToolInputError) as exc:
             raise ToolException(str(exc)) from exc
         except Exception as exc:
