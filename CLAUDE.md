@@ -290,6 +290,7 @@ Retourne une liste de `ValidationIssue {node_id | edge_id | null, code, message,
 | `INVALID_EDGE` | Arête vers un nœud inexistant, poignée inconnue, outil relié ailleurs que sur `tools`, cycle. |
 | `ROOT_NOT_FOUND` / `ROOT_OUTSIDE_WORKSPACE` | Dossier racine inexistant ou hors de `WORKSPACE_DIR`. |
 | `NO_PERMISSION` | Outil sans aucune opération autorisée. |
+| `TOOL_DUPLICATE` | Deux blocs du même type d'outil (les noms de fonctions exposés au modèle entreraient en collision). |
 | `PROVIDER_UNAVAILABLE` (warning) | Aucune clé configurée pour le fournisseur choisi. |
 
 Le front applique les **mêmes règles** à la connexion (`isValidConnection`) pour un retour immédiat, mais
@@ -405,8 +406,15 @@ START → call_model ──(pas d'appel d'outil)──────────�
   doit être **sans effet de bord** (idempotent).
 - **Mémoire** : `memory: true` → le `thread_id` est réutilisé entre messages d'une même conversation ;
   `memory: false` → nouveau `thread_id` à chaque run. Le checkpointer est nécessaire dans les deux cas (reprise après validation).
-- **Exécution** : `graph.astream(input, config, stream_mode="updates")` ; le `translator` convertit chaque mise à jour
-  (y compris la clé `__interrupt__`) en `RunEvent`.
+- **Nœud `tools`** : fine enveloppe autour de `ToolNode(tools, handle_tool_errors=True)` qui n'exécute que les appels
+  **en attente** (approuvés, c.-à-d. sans `ToolMessage` de refus) et **un par un**, dans l'ordre du modèle.
+  `ToolNode` seul exécuterait tous les appels du dernier `AIMessage` (refusés compris) et en parallèle (deux écritures
+  sur le même classeur se marcheraient dessus). Un verrou global sérialise en plus l'exécution des outils.
+  La durée de chaque appel est placée dans `ToolMessage.response_metadata["duration_ms"]`.
+- **Exécution** : `graph.astream(input, config, stream_mode=["updates", "custom"])`. Les nœuds émettent via
+  `get_stream_writer()` des signaux `node_start` / `node_end` (mode `custom`) pour allumer les blocs **pendant**
+  l'exécution ; le `translator` convertit ces signaux et chaque mise à jour (y compris `__interrupt__`) en événements.
+  Chaque run démarre avec `{"messages": [HumanMessage], "iterations": 0}` (compteur remis à zéro, mémoire conservée).
 - **RunManager** (`services/run_service.py`) : lance chaque run dans une tâche `asyncio`, pousse les événements dans un
   journal par run (persistance + `asyncio.Condition` pour réveiller les abonnés SSE), reprend le graphe lors d'une décision.
   Limite assumée (à écrire dans le rapport) : un seul processus serveur.
