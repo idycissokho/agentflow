@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+Extension = Annotated[str, StringConstraints(pattern=r"^\.[a-z0-9]+$")]
 
 
 class _Config(BaseModel):
@@ -17,4 +21,14 @@ class ExcelConfig(_Config):
     root: str = Field(default=".", description="Dossier racine, relatif à WORKSPACE_DIR")
     allow_read: bool = True
     allow_write: bool = False
+    human_review: bool = True
+
+
+class FsConfig(_Config):
+    """Configuration of the Tool02 (file system) block."""
+
+    root: str = Field(default=".", description="Dossier racine, relatif à WORKSPACE_DIR")
+    extensions: list[Extension] = Field(default_factory=lambda: [".xlsx", ".csv", ".txt"])
+    allow_write: bool = False
+    allow_delete: bool = False
     human_review: bool = True

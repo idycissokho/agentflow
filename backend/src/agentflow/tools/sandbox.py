@@ -172,13 +172,15 @@ class Sandbox:
 
     # -------------------------------------------------------------- checks
 
+    def is_allowed(self, path: Path) -> bool:
+        """Tell whether the suffix of ``path`` is in the whitelist."""
+        return self.extensions is None or path.suffix.lower() in self.extensions
+
     def check_extension(self, path: Path) -> None:
         """Refuse a file whose suffix is not in the whitelist."""
-        if self.extensions is None:
-            return
-        suffix = path.suffix.lower()
-        if suffix not in self.extensions:
-            allowed = ", ".join(sorted(self.extensions))
+        if not self.is_allowed(path):
+            suffix = path.suffix.lower()
+            allowed = ", ".join(sorted(self.extensions or ()))
             raise SandboxError(
                 f"Extension non autorisée : « {suffix or '(aucune)'} » pour {path.name}. "
                 f"Extensions autorisées : {allowed}."
