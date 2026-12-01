@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{_REPO_ROOT / 'backend' / 'agentflow.db'}"
     checkpoint_db: Path = Field(default=_REPO_ROOT / "backend" / "checkpoints.db")
     cors_origins: list[str] = ["http://localhost:5173"]
+    sse_ping_seconds: float = Field(default=15, gt=0)
 
     llm_provider: LlmProvider = "google"
     google_api_key: SecretStr | None = None
