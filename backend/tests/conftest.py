@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -12,12 +13,21 @@ from fastapi import FastAPI
 from agentflow.core.config import Settings
 from agentflow.main import create_app
 
+NOTES_XLSX = Path(__file__).resolve().parents[2] / "workspace" / "data" / "notes_M2GL.xlsx"
+
 
 @pytest.fixture
-def settings(tmp_path: Path) -> Settings:
+def workspace(tmp_path: Path) -> Path:
+    """A temporary WORKSPACE_DIR holding a copy of ``data/notes_M2GL.xlsx``."""
+    root = tmp_path / "workspace"
+    (root / "data").mkdir(parents=True)
+    shutil.copy(NOTES_XLSX, root / "data" / "notes_M2GL.xlsx")
+    return root
+
+
+@pytest.fixture
+def settings(tmp_path: Path, workspace: Path) -> Settings:
     """Settings pointing to a temporary workspace and database, without any API key."""
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
     return Settings(
         _env_file=None,
         environment="test",
