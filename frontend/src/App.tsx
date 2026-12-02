@@ -3,6 +3,7 @@ import { ReactFlowProvider } from '@xyflow/react'
 import { useHealth } from '@/api/queries'
 import { Canvas } from '@/features/canvas/Canvas'
 import { ConfigPanel } from '@/features/canvas/ConfigPanel'
+import { IssuesList } from '@/features/canvas/IssuesList'
 import { Palette } from '@/features/canvas/Palette'
 import { WorkflowToolbar } from '@/features/workflows/WorkflowToolbar'
 
@@ -47,6 +48,7 @@ export default function App() {
             aria-label="Panneau latéral"
             className="overflow-y-auto border-l border-slate-200 bg-white p-4"
           >
+            <IssuesList />
             <ConfigPanel />
           </aside>
         </main>

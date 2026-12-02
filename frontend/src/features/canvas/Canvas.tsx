@@ -8,12 +8,13 @@ import {
   type IsValidConnection,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCallback, type DragEvent } from 'react'
+import { useCallback, useMemo, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { BLOCK_ORDER, DRAG_MIME, type AppNode, type BlockType } from '@/lib/blocks'
 import { isValidConnection } from '@/lib/connection'
 import { useCanvasStore } from '@/store/canvasStore'
+import { useIssuesStore } from '@/store/issuesStore'
 
 import { nodeTypes } from './nodes/nodeTypes'
 
@@ -38,6 +39,18 @@ export function Canvas() {
       setViewport: st.setViewport,
     })),
   )
+
+  const issues = useIssuesStore((st) => st.issues)
+  const edges = useMemo(() => {
+    const faulty = new Set(issues.map((i) => i.edge_id).filter(Boolean))
+    return faulty.size === 0
+      ? s.edges
+      : s.edges.map((e) =>
+          faulty.has(e.id)
+            ? { ...e, animated: true, style: { stroke: '#e11d48', strokeWidth: 2 } }
+            : e,
+        )
+  }, [issues, s.edges])
 
   const checkConnection: IsValidConnection<Edge> = useCallback((connection) => {
     const { nodes, edges } = useCanvasStore.getState()
@@ -64,7 +77,7 @@ export function Canvas() {
       <ReactFlow<AppNode, Edge>
         key={s.revision}
         nodes={s.nodes}
-        edges={s.edges}
+        edges={edges}
         nodeTypes={nodeTypes}
         onNodesChange={s.onNodesChange}
         onEdgesChange={s.onEdgesChange}
