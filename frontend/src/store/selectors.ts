@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { NodeIssue, NodeStatus } from '@/features/canvas/nodes/BaseNode'
 
 import { useIssuesStore } from './issuesStore'
+import { useRunStore } from './runStore'
 
 const EMPTY: readonly NodeIssue[] = []
 
@@ -12,5 +13,6 @@ export function useNodeDecorations(nodeId: string): {
   issues: readonly NodeIssue[]
 } {
   const issues = useIssuesStore(useShallow((s) => s.byNode[nodeId] ?? EMPTY))
-  return { status: 'idle', issues }
+  const status = useRunStore((s) => s.nodeStatus[nodeId] ?? 'idle')
+  return { status, issues }
 }
