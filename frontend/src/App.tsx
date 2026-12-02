@@ -1,17 +1,28 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { ReactFlowProvider } from '@xyflow/react'
+import { useEffect } from 'react'
 
-import { useHealth } from '@/api/queries'
+import { keys, useHealth } from '@/api/queries'
 import { Canvas } from '@/features/canvas/Canvas'
 import { Palette } from '@/features/canvas/Palette'
 import { ReviewDialog } from '@/features/run/ReviewDialog'
 import { SidePanel } from '@/features/run/SidePanel'
 import { useRunEvents } from '@/features/run/useRunEvents'
 import { WorkflowToolbar } from '@/features/workflows/WorkflowToolbar'
+import { useCanvasStore } from '@/store/canvasStore'
 import { useRunStore } from '@/store/runStore'
+
+const SETTLED = new Set(['completed', 'failed', 'cancelled', 'awaiting_decision'])
 
 /** Keeps the SSE subscription of the current run open, whatever tab is shown. */
 function RunEvents() {
   useRunEvents(useRunStore((s) => s.runId))
+  const status = useRunStore((s) => s.status)
+  const workflowId = useCanvasStore((s) => s.workflowId)
+  const client = useQueryClient()
+  useEffect(() => {
+    if (SETTLED.has(status)) void client.invalidateQueries({ queryKey: keys.runs(workflowId) })
+  }, [status, workflowId, client])
   return null
 }
 

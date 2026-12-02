@@ -2,13 +2,14 @@ import { useState } from 'react'
 
 import { ConfigPanel } from '@/features/canvas/ConfigPanel'
 import { IssuesList } from '@/features/canvas/IssuesList'
+import { RunHistory } from '@/features/workflows/RunHistory'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useRunStore } from '@/store/runStore'
 
 import { ChatPanel } from './ChatPanel'
 import { TracePanel } from './TracePanel'
 
-type Tab = 'config' | 'run'
+type Tab = 'config' | 'run' | 'history'
 
 /** Right panel: block configuration, or chat + live trace of the execution. */
 export function SidePanel() {
@@ -57,8 +58,28 @@ export function SidePanel() {
         >
           Exécution
         </button>
+        <button
+          role="tab"
+          type="button"
+          aria-selected={tab === 'history'}
+          aria-controls="panel-history"
+          className={tabClass('history')}
+          onClick={() => {
+            setTab('history')
+          }}
+        >
+          Historique
+        </button>
       </div>
-      {tab === 'config' ? (
+      {tab === 'history' ? (
+        <div id="panel-history" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+          <RunHistory
+            onOpen={() => {
+              setTab('run')
+            }}
+          />
+        </div>
+      ) : tab === 'config' ? (
         <div id="panel-config" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
           <IssuesList />
           <ConfigPanel />

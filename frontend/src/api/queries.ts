@@ -88,3 +88,10 @@ export function useFetchWorkflow() {
       staleTime: 0,
     })
 }
+
+/** Imperative loader of a past run (history), through the query cache. */
+export function useFetchRun() {
+  const client = useQueryClient()
+  return (runId: string) =>
+    client.query({ queryKey: keys.run(runId), queryFn: () => api.getRun(runId), staleTime: 0 })
+}
