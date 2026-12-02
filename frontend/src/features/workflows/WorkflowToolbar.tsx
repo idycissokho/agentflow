@@ -5,6 +5,7 @@ import { useValidateCurrent } from '@/features/canvas/useValidateCurrent'
 import { parseWorkflowFile } from '@/lib/workflowIO'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
+import { useRunStore } from '@/store/runStore'
 
 import { useSaveCurrent, type SaveOutcome } from './useSaveCurrent'
 
@@ -27,7 +28,12 @@ export function WorkflowToolbar() {
   const version = useCanvasStore((s) => s.version)
   const workflowId = useCanvasStore((s) => s.workflowId)
   const { setName, load, reset } = useCanvasStore.getState()
-  const clearIssues = useIssuesStore((s) => s.clear)
+  const clearIssuesStore = useIssuesStore((s) => s.clear)
+  const newConversation = useRunStore((s) => s.newConversation)
+  const clearIssues = () => {
+    clearIssuesStore()
+    newConversation()
+  }
   const workflows = useWorkflows()
   const fetchWorkflow = useFetchWorkflow()
   const { save, isPending: saving } = useSaveCurrent()

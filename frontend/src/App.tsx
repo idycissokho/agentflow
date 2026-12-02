@@ -2,10 +2,18 @@ import { ReactFlowProvider } from '@xyflow/react'
 
 import { useHealth } from '@/api/queries'
 import { Canvas } from '@/features/canvas/Canvas'
-import { ConfigPanel } from '@/features/canvas/ConfigPanel'
-import { IssuesList } from '@/features/canvas/IssuesList'
 import { Palette } from '@/features/canvas/Palette'
+import { ReviewDialog } from '@/features/run/ReviewDialog'
+import { SidePanel } from '@/features/run/SidePanel'
+import { useRunEvents } from '@/features/run/useRunEvents'
 import { WorkflowToolbar } from '@/features/workflows/WorkflowToolbar'
+import { useRunStore } from '@/store/runStore'
+
+/** Keeps the SSE subscription of the current run open, whatever tab is shown. */
+function RunEvents() {
+  useRunEvents(useRunStore((s) => s.runId))
+  return null
+}
 
 function ApiStatus() {
   const health = useHealth()
@@ -46,12 +54,13 @@ export default function App() {
           </section>
           <aside
             aria-label="Panneau latéral"
-            className="overflow-y-auto border-l border-slate-200 bg-white p-4"
+            className="min-h-0 border-l border-slate-200 bg-white"
           >
-            <IssuesList />
-            <ConfigPanel />
+            <SidePanel />
           </aside>
         </main>
+        <RunEvents />
+        <ReviewDialog />
       </div>
     </ReactFlowProvider>
   )
