@@ -13,6 +13,9 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
 })
 
+// jsdom does not implement scrolling.
+Element.prototype.scrollIntoView = vi.fn()
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
