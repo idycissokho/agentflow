@@ -77,3 +77,14 @@ export function useRun(runId: string | null) {
     enabled: runId !== null,
   })
 }
+
+/** Imperative loader (opening a workflow from the toolbar), going through the query cache. */
+export function useFetchWorkflow() {
+  const client = useQueryClient()
+  return (id: string) =>
+    client.query({
+      queryKey: keys.workflow(id),
+      queryFn: () => api.getWorkflow(id),
+      staleTime: 0,
+    })
+}
