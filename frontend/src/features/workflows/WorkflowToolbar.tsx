@@ -1,10 +1,12 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 
-import { ApiError } from '@/api/client'
-import { useFetchWorkflow, useSaveWorkflow, useWorkflows } from '@/api/queries'
+import { useFetchWorkflow, useWorkflows } from '@/api/queries'
+import { useValidateCurrent } from '@/features/canvas/useValidateCurrent'
 import { parseWorkflowFile } from '@/lib/workflowIO'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
+
+import { useSaveCurrent, type SaveOutcome } from './useSaveCurrent'
 
 type Notice = { kind: 'info' | 'error'; text: string } | null
 
@@ -24,11 +26,12 @@ export function WorkflowToolbar() {
   const dirty = useCanvasStore((s) => s.dirty)
   const version = useCanvasStore((s) => s.version)
   const workflowId = useCanvasStore((s) => s.workflowId)
-  const { setName, load, reset, markSaved } = useCanvasStore.getState()
+  const { setName, load, reset } = useCanvasStore.getState()
   const clearIssues = useIssuesStore((s) => s.clear)
   const workflows = useWorkflows()
   const fetchWorkflow = useFetchWorkflow()
-  const save = useSaveWorkflow()
+  const { save, isPending: saving } = useSaveCurrent()
+  const { validate, isPending: validating } = useValidateCurrent()
   const fileInput = useRef<HTMLInputElement>(null)
   const [notice, setNotice] = useState<Notice>(null)
 
@@ -44,27 +47,18 @@ export function WorkflowToolbar() {
     }
   }
 
-  const onSave = async () => {
-    const workflow = useCanvasStore.getState().toWorkflow()
-    try {
-      const saved = await save.mutateAsync({ workflow, version })
-      markSaved(saved.version)
-      setNotice({ kind: 'info', text: 'Workflow enregistré.' })
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
-        const overwrite = window.confirm(
-          `${e.message}\n\nUn workflow « ${workflow.id} » existe déjà ou a changé sur le serveur. ` +
-            'Remplacer la version du serveur par celle du canevas ?',
-        )
-        if (!overwrite) return
-        const current = await fetchWorkflow(workflow.id)
-        const saved = await save.mutateAsync({ workflow, version: current.version })
-        markSaved(saved.version)
-        setNotice({ kind: 'info', text: 'Version du serveur remplacée.' })
-        return
-      }
-      setNotice({ kind: 'error', text: e instanceof Error ? e.message : String(e) })
+  const report = (outcome: SaveOutcome) => {
+    if (outcome.message !== null) {
+      setNotice({ kind: outcome.ok ? 'info' : 'error', text: outcome.message })
     }
+  }
+
+  const onSave = async () => {
+    report(await save())
+  }
+
+  const onValidate = async () => {
+    report(await validate())
   }
 
   const onExport = () => {
@@ -144,9 +138,17 @@ export function WorkflowToolbar() {
         type="button"
         className={`${buttonClass} border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700`}
         onClick={() => void onSave()}
-        disabled={save.isPending}
+        disabled={saving}
       >
-        {save.isPending ? 'Enregistrement…' : 'Enregistrer'}
+        {saving ? 'Enregistrement…' : 'Enregistrer'}
+      </button>
+      <button
+        type="button"
+        className={buttonClass}
+        onClick={() => void onValidate()}
+        disabled={validating}
+      >
+        {validating ? 'Validation…' : 'Valider'}
       </button>
       <button type="button" className={buttonClass} onClick={onExport}>
         Exporter
