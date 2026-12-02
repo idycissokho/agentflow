@@ -7,7 +7,7 @@ FRONT := frontend
 UV := cd $(BACK) && uv run
 HAS_FRONT := $(wildcard $(FRONT)/package.json)
 
-.PHONY: install dev dev-back dev-front lint format typecheck test demo reference clean
+.PHONY: install dev dev-back dev-front lint format typecheck test types demo reference clean
 
 install: ## Installe les dépendances back (+ front si présent)
 	cd $(BACK) && uv sync
@@ -28,11 +28,11 @@ endif
 dev-front:
 	cd $(FRONT) && npm run dev
 
-lint: ## Vérifie le style (ruff + eslint)
+lint: ## Vérifie le style (ruff + eslint + prettier)
 	$(UV) ruff check .
 	$(UV) ruff format --check .
 ifneq ($(HAS_FRONT),)
-	cd $(FRONT) && npm run lint
+	cd $(FRONT) && npm run lint && npm run format:check
 endif
 
 format: ## Formate le code
@@ -45,7 +45,7 @@ endif
 typecheck: ## Typage strict (mypy + tsc)
 	$(UV) mypy
 ifneq ($(HAS_FRONT),)
-	cd $(FRONT) && npx tsc --noEmit
+	cd $(FRONT) && npm run typecheck
 endif
 
 test: ## Tests avec couverture (pytest + vitest)
@@ -53,6 +53,11 @@ test: ## Tests avec couverture (pytest + vitest)
 ifneq ($(HAS_FRONT),)
 	cd $(FRONT) && npm test -- --run
 endif
+
+types: ## Régénère frontend/src/api/schema.d.ts depuis l'OpenAPI de FastAPI
+	$(UV) python -c "import json; from agentflow.main import create_app; \
+	print(json.dumps(create_app().openapi(), ensure_ascii=False))" > ../$(FRONT)/openapi.json
+	cd $(FRONT) && npm run types
 
 demo: ## Scénario de démo avec le vrai LLM (.env), validations dans le terminal
 	$(UV) python -m agentflow.demo
