@@ -27,3 +27,19 @@ export function mockFetch(...responses: Response[]) {
   vi.stubGlobal('fetch', fn)
   return fn
 }
+
+type Handler = (init: RequestInit | undefined) => Response
+
+/** Replace `fetch` by a router: `{ 'GET /workflows': () => jsonResponse([...]) }` (path without /api). */
+export function routeFetch(routes: Record<string, Handler>) {
+  const fn = vi.fn<typeof fetch>((input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const path = url.replace(/^\/api/, '').split('?')[0] ?? ''
+    const key = `${init?.method ?? 'GET'} ${path}`
+    const handler = routes[key]
+    if (!handler) return Promise.reject(new Error(`Route non simulée : ${key}`))
+    return Promise.resolve(handler(init))
+  })
+  vi.stubGlobal('fetch', fn)
+  return fn
+}
