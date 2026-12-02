@@ -1,0 +1,30 @@
+# docker compose up --build  ->  http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WORKSPACE_DIR: /workspace
+      DATABASE_URL: sqlite:////data/agentflow.db
+      CHECKPOINT_DB: /data/checkpoints.db
+      CORS_ORIGINS: '["http://localhost:8080"]'
+    volumes:
+      - ./workspace:/workspace
+      - agentflow-data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  agentflow-data:
