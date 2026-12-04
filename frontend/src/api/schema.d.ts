@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Server Config
+         * @description Return ``LLM_PROVIDER``, ``LLM_MODEL`` and the providers that have credentials.
+         */
+        get: operations["server_config_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workflows": {
         parameters: {
             query?: never;
@@ -535,6 +555,21 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * ServerConfig
+         * @description Defaults applied when an agent block leaves provider or model empty (never any key).
+         */
+        ServerConfig: {
+            /**
+             * Llm Provider
+             * @enum {string}
+             */
+            llm_provider: "google" | "groq" | "ollama";
+            /** Llm Model */
+            llm_model: string;
+            /** Available Providers */
+            available_providers: ("google" | "groq" | "ollama")[];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -662,6 +697,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthStatus"];
+                };
+            };
+        };
+    };
+    server_config_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServerConfig"];
                 };
             };
         };

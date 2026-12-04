@@ -5,6 +5,7 @@ import { api, type Decision, type Workflow } from './client'
 
 export const keys = {
   health: ['health'] as const,
+  config: ['config'] as const,
   workflows: ['workflows'] as const,
   workflow: (id: string) => ['workflows', id] as const,
   runs: (workflowId: string) => ['workflows', workflowId, 'runs'] as const,
@@ -13,6 +14,11 @@ export const keys = {
 
 export function useHealth() {
   return useQuery({ queryKey: keys.health, queryFn: () => api.health(), refetchInterval: 15_000 })
+}
+
+/** Server defaults (LLM_PROVIDER, LLM_MODEL) shown on an agent block left on "automatic". */
+export function useServerConfig() {
+  return useQuery({ queryKey: keys.config, queryFn: () => api.serverConfig(), staleTime: 60_000 })
 }
 
 export function useWorkflows() {

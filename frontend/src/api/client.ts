@@ -15,6 +15,7 @@ export type RunSummary = Schemas['RunSummary']
 export type RunDetail = Schemas['RunDetail']
 export type RunEvent = Schemas['RunEvent']
 export type Decision = Schemas['Decision']
+export type ServerConfig = Schemas['ServerConfig']
 
 export interface ProblemDetails {
   type: string
@@ -120,6 +121,9 @@ const enc = encodeURIComponent
 export const api = {
   async health(): Promise<{ status: string }> {
     return (await request<{ status: string }>('GET', '/health')).data
+  },
+  async serverConfig(): Promise<ServerConfig> {
+    return (await request<ServerConfig>('GET', '/config')).data
   },
   async listWorkflows(): Promise<WorkflowSummary[]> {
     return (await request<WorkflowSummary[]>('GET', '/workflows?limit=100')).data
