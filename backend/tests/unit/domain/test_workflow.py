@@ -41,7 +41,7 @@ def test_example_parses_into_typed_nodes() -> None:
     ]
     agent = wf.node("agent")
     assert isinstance(agent, AgentNode)
-    assert agent.data.model == "gemini-3.5-flash-lite"
+    assert agent.data.model == "openai/gpt-oss-120b"
     assert wf.node("nope") is None
 
 

@@ -100,7 +100,7 @@ def cli_env(monkeypatch: pytest.MonkeyPatch, settings: Settings, tmp_path: Path)
 
 def test_main_without_key_exits_2(cli_env: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main() == 2
-    assert "GOOGLE_API_KEY" in capsys.readouterr().out
+    assert "_API_KEY" in capsys.readouterr().out  # whichever provider the example uses
 
 
 def test_main_runs_and_verifies(
