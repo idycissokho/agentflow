@@ -30,5 +30,6 @@ async def test_server_config_exposes_defaults_but_no_key(client: httpx.AsyncClie
 
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"llm_provider", "llm_model", "available_providers"}
+    assert set(body) == {"llm_provider", "llm_model", "available_providers", "models"}
     assert body["available_providers"] == ["ollama"]
+    assert body["models"] == []  # no key in tests: no provider is queried (no network)

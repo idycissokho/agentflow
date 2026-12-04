@@ -15,6 +15,7 @@ from agentflow.core.config import Settings, get_settings
 from agentflow.core.errors import problem_response, register_error_handlers
 from agentflow.core.logging import configure_logging
 from agentflow.domain.validation import WorkflowInvalidError
+from agentflow.llm.catalog import ModelCatalog
 from agentflow.llm.factory import (
     LlmConfigurationError,
     LlmFactory,
@@ -94,6 +95,7 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
 
     app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    app.state.model_catalog = ModelCatalog(settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

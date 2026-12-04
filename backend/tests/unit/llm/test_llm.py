@@ -19,7 +19,11 @@ from agentflow.llm.fake import FINAL_FALLBACK, FakeToolCallingModel, tool_call
 
 
 def _settings(**values: object) -> Settings:
-    defaults: dict[str, object] = {"google_api_key": None, "groq_api_key": None}
+    defaults: dict[str, object] = {
+        "google_api_key": None,
+        "groq_api_key": None,
+        "openrouter_api_key": None,
+    }
     return Settings(_env_file=None, **{**defaults, **values})  # type: ignore[arg-type]
 
 
@@ -142,3 +146,18 @@ def test_empty_model_uses_server_default() -> None:
 def test_no_model_anywhere_is_explicit() -> None:
     with pytest.raises(LlmConfigurationError, match="LLM_MODEL"):
         create_chat_model(AgentConfig(model=""), _settings())
+
+
+def test_openrouter_model_and_inference() -> None:
+    settings = _settings(openrouter_api_key=SecretStr("or-key"))
+    model = create_chat_model(AgentConfig(model="google/gemma-4-31b-it:free"), settings)
+
+    assert type(model).__name__ == "ChatOpenAI"
+    assert model.model_name == "google/gemma-4-31b-it:free"  # type: ignore[attr-defined]
+    assert model.openai_api_base == "https://openrouter.ai/api/v1"  # type: ignore[attr-defined]
+    assert "openrouter" in available_providers(settings)
+
+
+def test_openrouter_without_key_is_explicit() -> None:
+    with pytest.raises(LlmConfigurationError, match="OPENROUTER_API_KEY"):
+        create_chat_model(AgentConfig(provider="openrouter", model="x:free"), _settings())

@@ -43,6 +43,7 @@ def settings(tmp_path: Path, workspace: Path) -> Settings:
         checkpoint_db=tmp_path / "checkpoints.db",
         google_api_key=None,
         groq_api_key=None,
+        openrouter_api_key=None,
         sse_ping_seconds=0.05,
         llm_model=SERVER_MODEL,
     )

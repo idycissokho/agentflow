@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-LlmProvider = Literal["google", "groq", "ollama"]
+LlmProvider = Literal["google", "groq", "ollama", "openrouter"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -42,13 +42,15 @@ class Settings(BaseSettings):
     """Model used by an agent block whose model field is left empty (e.g. openai/gpt-oss-120b)."""
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
     ollama_base_url: str = "http://localhost:11434"
     llm_max_tokens: int = Field(default=4096, ge=256)
     """Maximum tokens of one model answer (reasoning models think before answering)."""
 
     def secret_values(self) -> list[str]:
         """Return the raw secret values, used by the log filter to mask them."""
-        secrets = (self.google_api_key, self.groq_api_key)
+        secrets = (self.google_api_key, self.groq_api_key, self.openrouter_api_key)
         return [s.get_secret_value() for s in secrets if s and s.get_secret_value()]
 
 

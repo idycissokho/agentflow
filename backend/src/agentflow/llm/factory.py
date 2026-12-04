@@ -23,6 +23,8 @@ def available_providers(settings: Settings) -> frozenset[Provider]:
         providers.add("google")
     if settings.groq_api_key and settings.groq_api_key.get_secret_value():
         providers.add("groq")
+    if settings.openrouter_api_key and settings.openrouter_api_key.get_secret_value():
+        providers.add("openrouter")
     return frozenset(providers)
 
 
@@ -49,9 +51,13 @@ def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
             base_url=settings.ollama_base_url,
             num_predict=settings.llm_max_tokens,
         )
-    key = settings.google_api_key if provider == "google" else settings.groq_api_key
+    keys = {
+        "google": ("GOOGLE_API_KEY", settings.google_api_key),
+        "groq": ("GROQ_API_KEY", settings.groq_api_key),
+        "openrouter": ("OPENROUTER_API_KEY", settings.openrouter_api_key),
+    }
+    variable, key = keys[provider]
     if key is None or not key.get_secret_value():
-        variable = "GOOGLE_API_KEY" if provider == "google" else "GROQ_API_KEY"
         raise LlmConfigurationError(
             f"Aucune clé configurée pour le fournisseur « {provider} » ({variable})."
         )
@@ -63,6 +69,17 @@ def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
             temperature=cfg.temperature,
             google_api_key=key,
             max_output_tokens=settings.llm_max_tokens,
+        )
+    if provider == "openrouter":
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model_name=cfg.model,
+            temperature=cfg.temperature,
+            openai_api_key=key,
+            openai_api_base=settings.openrouter_base_url,
+            max_tokens=settings.llm_max_tokens,
+            default_headers={"X-Title": "AgentFlow"},
         )
     from langchain_groq import ChatGroq
 

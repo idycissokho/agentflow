@@ -18,7 +18,7 @@ from pydantic import (
     model_validator,
 )
 
-Provider = Literal["google", "groq", "ollama"]
+Provider = Literal["google", "groq", "ollama", "openrouter"]
 Extension = Annotated[str, StringConstraints(pattern=r"^\.[a-z0-9]+$")]
 Identifier = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 
@@ -67,6 +67,8 @@ class AgentConfig(_Config):
         name = self.model.strip().lower()
         if name.startswith("gemini"):
             return "google"
+        if name.endswith(":free"):  # OpenRouter's free variants
+            return "openrouter"
         if ":" in name:  # Ollama tags look like "llama3.2:3b"
             return "ollama"
         return default
