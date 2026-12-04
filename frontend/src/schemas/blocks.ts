@@ -14,7 +14,7 @@ export const rootSchema = z
 export const inputSchema = z.object({ welcome_message: z.string() })
 
 export const agentSchema = z.object({
-  provider: z.enum(['google', 'groq', 'ollama']).nullable(),
+  provider: z.enum(['google', 'groq', 'ollama', 'openrouter']).nullable(),
   model: z.string().trim(),
   temperature: z
     .number({ error: 'Nombre attendu.' })

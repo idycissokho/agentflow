@@ -15,6 +15,7 @@ import {
   type InputForm,
   type OutputForm,
 } from '@/schemas/blocks'
+import type { ServerConfig } from '@/api/client'
 import { useServerConfig } from '@/api/queries'
 import { useCanvasStore } from '@/store/canvasStore'
 
@@ -57,6 +58,8 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
   const update = useUpdate(nodeId)
   const {
     register,
+    setValue,
+    watch,
     formState: { errors },
   } = useLiveForm<AgentForm>(
     agentSchema,
@@ -71,43 +74,29 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
     update,
   )
   const server = useServerConfig().data
-  const serverModel = server?.llm_model ?? ''
+  const provider = watch('provider')
+  const model = watch('model')
+  const pick = (value: string) => {
+    const [picked, ...rest] = value === '' ? [null] : value.split(SEP)
+    const options = { shouldDirty: true, shouldValidate: true }
+    setValue('provider', (picked ?? null) as AgentForm['provider'], options)
+    setValue('model', rest.join(SEP), options)
+  }
   return (
     <div className="space-y-3">
       <Field
-        label="Fournisseur"
-        hint={`Automatique : celui du serveur (${server?.llm_provider ?? '…'}), ou déduit du nom du modèle.`}
-      >
-        {(id, d) => (
-          <select
-            id={id}
-            aria-describedby={d}
-            className={inputClass}
-            {...register('provider', { setValueAs: (v: string) => (v === '' ? null : v) })}
-          >
-            <option value="">Automatique{server ? ` (${server.llm_provider})` : ''}</option>
-            <option value="google">Google (Gemini)</option>
-            <option value="groq">GroqCloud</option>
-            <option value="ollama">Ollama (local)</option>
-          </select>
-        )}
-      </Field>
-      <Field
         label="Modèle"
         error={errors.model?.message}
-        hint={
-          serverModel
-            ? `Laissez vide pour utiliser le modèle du serveur : ${serverModel} (LLM_MODEL dans .env).`
-            : 'Aucun modèle par défaut sur le serveur : renseignez-en un (ex. gemini-2.5-flash).'
-        }
+        hint="Automatique = le modèle défini sur le serveur (LLM_PROVIDER / LLM_MODEL dans .env). Seuls les modèles gratuits capables d'utiliser des outils sont proposés."
       >
         {(id, d) => (
-          <input
+          <ModelPicker
             id={id}
-            aria-describedby={d}
-            className={inputClass}
-            placeholder={serverModel ? `${serverModel} (automatique)` : 'gemini-2.5-flash'}
-            {...register('model')}
+            describedBy={d}
+            server={server}
+            provider={provider}
+            model={model}
+            onPick={pick}
           />
         )}
       </Field>
@@ -176,6 +165,60 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
         {...register('memory')}
       />
     </div>
+  )
+}
+
+const SEP = '::'
+
+const PROVIDER_LABEL: Record<string, string> = {
+  groq: 'GroqCloud — gratuit',
+  openrouter: 'OpenRouter — modèles :free',
+  google: 'Google Gemini',
+  ollama: 'Ollama (local)',
+}
+
+interface ModelPickerProps {
+  id: string
+  describedBy: string | undefined
+  server: ServerConfig | undefined
+  provider: AgentForm['provider']
+  model: string
+  onPick: (value: string) => void
+}
+
+/** One list for provider + model: "automatic" (server default) first, then free models. */
+function ModelPicker({ id, describedBy, server, provider, model, onPick }: ModelPickerProps) {
+  const models = server?.models ?? []
+  const current = model ? `${provider ?? server?.llm_provider ?? ''}${SEP}${model}` : ''
+  const known = models.some((m) => `${m.provider}${SEP}${m.model}` === current)
+  const groups = [...new Set(models.map((m) => m.provider))]
+  return (
+    <select
+      id={id}
+      aria-describedby={describedBy}
+      className={inputClass}
+      value={current}
+      onChange={(e) => {
+        onPick(e.target.value)
+      }}
+    >
+      <option value="">
+        Automatique
+        {server?.llm_model ? ` — ${server.llm_model} (${server.llm_provider})` : ''}
+      </option>
+      {groups.map((group) => (
+        <optgroup key={group} label={PROVIDER_LABEL[group] ?? group}>
+          {models
+            .filter((m) => m.provider === group)
+            .map((m) => (
+              <option key={m.model} value={`${m.provider}${SEP}${m.model}`}>
+                {m.label}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+      {current && !known ? <option value={current}>{model} (personnalisé)</option> : null}
+    </select>
   )
 }
 

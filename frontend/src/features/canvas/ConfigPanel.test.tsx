@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
 import { exampleWorkflow } from '@/test/fixtures'
-import { renderWithClient } from '@/test/utils'
+import { jsonResponse, renderWithClient, routeFetch } from '@/test/utils'
 
 import { ConfigPanel } from './ConfigPanel'
 
@@ -23,24 +23,68 @@ describe('ConfigPanel', () => {
     expect(screen.getByText(/Sélectionnez un bloc/)).toBeInTheDocument()
   })
 
-  it('updates the agent block live and shows field errors', async () => {
+  it('offers the automatic server model first, then the free models', async () => {
+    routeFetch({
+      'GET /config': () =>
+        jsonResponse({
+          llm_provider: 'groq',
+          llm_model: 'openai/gpt-oss-120b',
+          available_providers: ['groq', 'openrouter'],
+          models: [
+            {
+              provider: 'groq',
+              model: 'openai/gpt-oss-120b',
+              label: 'openai/gpt-oss-120b',
+              free: true,
+            },
+            { provider: 'groq', model: 'qwen/qwen3.8-27b', label: 'qwen/qwen3.8-27b', free: true },
+            {
+              provider: 'openrouter',
+              model: 'google/gemma-4-31b-it:free',
+              label: 'Gemma 4 31B (free)',
+              free: true,
+            },
+          ],
+        }),
+    })
+    useCanvasStore.getState().updateNodeData('agent', { model: '', provider: null })
     useCanvasStore.getState().selectNode('agent')
     renderWithClient(<ConfigPanel />)
     const user = userEvent.setup()
 
-    const model = screen.getByLabelText('Modèle')
-    await user.clear(model)
-    await user.type(model, 'llama3.2:3b')
-    expect(agentData()).toMatchObject({ model: 'llama3.2:3b' })
+    const picker = screen.getByLabelText('Modèle')
+    expect(
+      await screen.findByRole('option', {
+        name: 'Automatique — openai/gpt-oss-120b (groq)',
+        selected: true,
+      }),
+    ).toBeInTheDocument()
+
+    await user.selectOptions(picker, 'Gemma 4 31B (free)')
+    expect(agentData()).toMatchObject({
+      provider: 'openrouter',
+      model: 'google/gemma-4-31b-it:free',
+    })
+
+    await user.selectOptions(picker, 'Automatique — openai/gpt-oss-120b (groq)')
+    expect(agentData()).toMatchObject({ provider: null, model: '' })
+  })
+
+  it('keeps a custom model and refuses an out-of-range temperature', async () => {
+    useCanvasStore.getState().updateNodeData('agent', { provider: 'ollama', model: 'llama3.2:3b' })
+    useCanvasStore.getState().selectNode('agent')
+    renderWithClient(<ConfigPanel />)
+    const user = userEvent.setup()
+
+    expect(
+      screen.getByRole('option', { name: 'llama3.2:3b (personnalisé)', selected: true }),
+    ).toBeInTheDocument()
 
     const temperature = screen.getByLabelText('Température')
     await user.clear(temperature)
     await user.type(temperature, '5')
     expect(await screen.findByText('Entre 0 et 2.')).toBeInTheDocument()
     expect(agentData()).toMatchObject({ temperature: 0 }) // invalid value not pushed
-
-    await user.selectOptions(screen.getByLabelText('Fournisseur'), 'ollama')
-    expect(agentData()).toMatchObject({ provider: 'ollama' })
   })
 
   it('edits file-system extensions as text and refuses absolute roots', async () => {

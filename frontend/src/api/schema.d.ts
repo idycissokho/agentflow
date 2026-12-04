@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Server Config
-         * @description Return ``LLM_PROVIDER``, ``LLM_MODEL`` and the providers that have credentials.
+         * @description Return ``LLM_PROVIDER``, ``LLM_MODEL``, providers with credentials and free models.
          */
         get: operations["server_config_config_get"];
         put?: never;
@@ -209,7 +209,7 @@ export interface components {
          */
         AgentConfig: {
             /** Provider */
-            provider?: ("google" | "groq" | "ollama") | null;
+            provider?: ("google" | "groq" | "ollama" | "openrouter") | null;
             /**
              * Model
              * @default
@@ -413,6 +413,28 @@ export interface components {
             data?: components["schemas"]["InputConfig"];
         };
         /**
+         * ModelInfo
+         * @description One selectable model.
+         */
+        ModelInfo: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "google" | "groq" | "ollama" | "openrouter";
+            /** Model */
+            model: string;
+            /** Label */
+            label: string;
+            /**
+             * Free
+             * @default true
+             */
+            free: boolean;
+            /** Context Length */
+            context_length?: number | null;
+        };
+        /**
          * OutputConfig
          * @description Configuration of the output block.
          */
@@ -564,11 +586,13 @@ export interface components {
              * Llm Provider
              * @enum {string}
              */
-            llm_provider: "google" | "groq" | "ollama";
+            llm_provider: "google" | "groq" | "ollama" | "openrouter";
             /** Llm Model */
             llm_model: string;
             /** Available Providers */
-            available_providers: ("google" | "groq" | "ollama")[];
+            available_providers: ("google" | "groq" | "ollama" | "openrouter")[];
+            /** Models */
+            models: components["schemas"]["ModelInfo"][];
         };
         /** ValidationError */
         ValidationError: {
