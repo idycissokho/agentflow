@@ -13,8 +13,9 @@ export type FlowEdgeType = Edge<FlowEdgeData, 'flow'>
 const RUNNING = '#f5a524'
 const DONE = '#1fa155'
 const ERROR = '#e11d48'
-const PARTICLES = [0, 0.33, 0.66]
-const DURATION = 1.1
+const PARTICLES = [0, 0.5]
+/** Seconds for one particle to travel the whole link (slow enough to follow with the eye). */
+const DURATION = 2.6
 
 /** A smooth-step edge that shows a "current" flowing through it while the run uses it. */
 export function FlowEdge({
@@ -49,8 +50,8 @@ export function FlowEdge({
           d={path}
           fill="none"
           stroke={RUNNING}
-          strokeWidth={10}
-          strokeOpacity={0.18}
+          strokeWidth={14}
+          strokeOpacity={0.16}
           strokeLinecap="round"
         />
       ) : null}
@@ -59,7 +60,7 @@ export function FlowEdge({
         path={path}
         style={{
           stroke: stroke ?? (selected ? DONE : undefined),
-          strokeWidth: flow || state ? 2.4 : 1.6,
+          strokeWidth: flow || state ? 3.5 : 2.4,
           transition: 'stroke 0.3s ease',
         }}
       />
@@ -67,10 +68,10 @@ export function FlowEdge({
         ? PARTICLES.map((offset) => (
             <circle
               key={offset}
-              r={4}
+              r={5.5}
               fill={RUNNING}
               stroke="#ffffff"
-              strokeWidth={1.5}
+              strokeWidth={2}
               data-testid={`flow-${id}`}
             >
               <animateMotion

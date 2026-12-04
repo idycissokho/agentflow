@@ -62,12 +62,6 @@
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes pop {
   0% {
     transform: scale(0.4);
@@ -177,16 +171,30 @@ body {
   animation: pulse-amber 1.3s ease-out infinite;
 }
 
+/* The light travels along the border: the angle of the gradient turns, never the box itself
+   (rotating the element would swing its corners outside the card). */
+@property --af-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes travel {
+  to {
+    --af-angle: 360deg;
+  }
+}
+
 .af-node-ring {
   position: absolute;
-  inset: -5px;
-  border-radius: 12px;
-  padding: 2px;
+  inset: -4px;
+  border-radius: 11px;
+  padding: 3px;
   background: conic-gradient(
-    from 0deg,
-    transparent 0 62%,
-    #f5a524 80%,
-    #ffd27a 90%,
+    from var(--af-angle),
+    transparent 0 55%,
+    #f5a524 78%,
+    #ffd27a 88%,
     transparent 100%
   );
   -webkit-mask:
@@ -194,7 +202,7 @@ body {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: spin 1.2s linear infinite;
+  animation: travel 2.4s linear infinite;
   pointer-events: none;
 }
 
@@ -229,7 +237,7 @@ body {
   --xy-background-color: transparent;
   --xy-edge-stroke: #b9c6bd;
   --xy-edge-stroke-selected: var(--color-leaf-600);
-  --xy-edge-stroke-width: 1.6;
+  --xy-edge-stroke-width: 2.4;
   --xy-connectionline-stroke: var(--color-leaf-500);
   --xy-connectionline-stroke-width: 2;
   --xy-minimap-background-color: #ffffff;
