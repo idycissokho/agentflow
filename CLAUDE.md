@@ -406,6 +406,8 @@ START → call_model ──(pas d'appel d'outil)──────────�
     le sache et adapte son plan.
   ⚠️ Un nœud qui appelle `interrupt()` est **ré-exécuté depuis le début** à la reprise : tout le code avant `interrupt()`
   doit être **sans effet de bord** (idempotent).
+- **Lecture ciblée** : le serveur ajoute au prompt système une méthode commune (`METHOD_PROMPT`) : analyser la
+  question, ne lire que les feuilles et plages utiles, ne tout parcourir que si la demande l'exige.
 - **Mémoire** : `memory: true` → le `thread_id` est réutilisé entre messages d'une même conversation ;
   `memory: false` → nouveau `thread_id` à chaque run. Le checkpointer est nécessaire dans les deux cas (reprise après validation).
 - **Nœud `tools`** : fine enveloppe autour de `ToolNode(tools, handle_tool_errors=True)` qui n'exécute que les appels
@@ -464,7 +466,7 @@ class Sandbox:
 
 | Fonction | Paramètres | Retour | Écrit |
 |----------|-----------|--------|-------|
-| `excel_lister_feuilles` | `fichier` | noms des feuilles + dimensions | non |
+| `excel_lister_feuilles` | `fichier` | noms des feuilles + dimensions + en-têtes de colonnes (pour ne lire ensuite que les feuilles utiles) | non |
 | `excel_lire_plage` | `fichier, feuille, plage` (`A1:F40`, validée par regex) | JSON de valeurs, ≤ 500 lignes, + mention `data_only` | non |
 | `excel_ecrire_cellules` | `fichier, feuille, cellules: dict[str, str\|int\|float\|None]` | nombre de cellules écrites | oui |
 | `excel_ajouter_feuille` | `fichier, nom, en_tetes: list[str]` | confirmation | oui |
