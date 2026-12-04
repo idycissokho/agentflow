@@ -100,6 +100,25 @@ def test_list_sheets(tools: dict[str, BaseTool]) -> None:
     agents = sheets[1]
     assert agents["dimensions"] == "A1:E26"
     assert (agents["lignes"], agents["colonnes"]) == (26, 5)
+    assert agents["en_tetes"] == {
+        "ligne": 1,
+        "valeurs": ["Matricule", "Prénom", "Nom", "CC (/20)", "Examen (/20)"],
+    }
+    # Infos starts with a title: the header row is the first one with several cells.
+    assert sheets[0]["en_tetes"] == {"ligne": 4, "valeurs": ["Matière", "Coefficient", "Feuille"]}
+
+
+def test_list_sheets_without_header_row(tools: dict[str, BaseTool], data: Path) -> None:
+    wb = Workbook()
+    ws = wb.active
+    assert ws is not None
+    ws.title = "Seule"
+    ws["A1"] = "une seule cellule"
+    wb.save(data / "single.xlsx")
+
+    sheets = ok_json(tools["excel_lister_feuilles"], fichier="single.xlsx")["feuilles"]
+
+    assert sheets[0]["en_tetes"] is None
 
 
 @pytest.mark.parametrize(

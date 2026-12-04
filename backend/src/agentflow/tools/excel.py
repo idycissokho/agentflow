@@ -136,6 +136,19 @@ def _parse_range(plage: str) -> tuple[str, tuple[int, int, int, int]]:
     return normalized, (min_col, min_row, max_col, max_row)
 
 
+HEADER_SCAN_ROWS = 10
+
+
+def _header_row(ws: ReadOnlyWorksheet) -> dict[str, Any] | None:
+    """First row (among the first 10) with at least two filled cells: the column headers."""
+    rows = ws.iter_rows(min_row=1, max_row=HEADER_SCAN_ROWS, values_only=True)  # type: ignore[misc]
+    for number, row in enumerate(rows, start=1):
+        values = [v for v in row if v not in (None, "")]
+        if len(values) >= 2:
+            return {"ligne": number, "valeurs": [_cell_to_json(v) for v in values]}
+    return None
+
+
 def _sheet(wb: Workbook, name: str, kind: type[SheetT]) -> SheetT:
     """Return the data sheet ``name`` (``kind`` depends on the read-only mode)."""
     if name not in wb.sheetnames:
@@ -220,7 +233,13 @@ def fabrique_excel(
                 dims = ws.calculate_dimension(force=True)
                 _, _, max_col, max_row = range_boundaries(dims)
                 sheets.append(
-                    {"nom": name, "dimensions": dims, "lignes": max_row, "colonnes": max_col}
+                    {
+                        "nom": name,
+                        "dimensions": dims,
+                        "lignes": max_row,
+                        "colonnes": max_col,
+                        "en_tetes": _header_row(ws),
+                    }
                 )
         return _json({"fichier": fichier, "feuilles": sheets})
 
@@ -314,7 +333,11 @@ def fabrique_excel(
                 node_id,
                 config,
                 writes=False,
-                description="Liste les feuilles d'un classeur .xlsx avec leurs dimensions.",
+                description=(
+                    "Liste les feuilles d'un classeur .xlsx avec leurs dimensions et leurs "
+                    "en-têtes de colonnes. À appeler en premier pour choisir les seules "
+                    "feuilles utiles à la question avant de lire."
+                ),
             ),
             _tool(
                 excel_lire_plage,
