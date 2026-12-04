@@ -31,7 +31,8 @@ describe('ChatPanel', () => {
     renderWithClient(<ChatPanel />)
     const user = userEvent.setup()
 
-    expect(screen.getByText(/que puis-je faire pour la scolarité/)).toBeInTheDocument()
+    expect(screen.getByText('Message prêt · bloc Entrée')).toBeInTheDocument()
+    expect(screen.getByText(/Calcule la moyenne de chaque étudiant/)).toBeInTheDocument()
     await user.type(screen.getByLabelText("Message pour l'agent"), 'Calcule les moyennes{Enter}')
 
     expect(await screen.findByText("L'agent travaille…")).toBeInTheDocument()

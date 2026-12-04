@@ -14,13 +14,20 @@ export function RunButton() {
   const status = useRunStore((s) => s.status)
   const hasAgent = useCanvasStore((s) => s.nodes.some((n) => n.type === 'agent'))
   const openRunPanel = useUiStore((s) => s.openRunPanel)
+  const startMessage = useCanvasStore(
+    (s) =>
+      (s.nodes.find((n) => n.type === 'input')?.data as { welcome_message?: string } | undefined)
+        ?.welcome_message ?? '',
+  )
 
   const run = () => {
     const { draft, setDraft } = useUiStore.getState()
     openRunPanel()
-    if (draft.trim()) {
+    // The chat box wins; otherwise the message written in the Entrée block is sent.
+    const message = draft.trim() || startMessage.trim()
+    if (message) {
       setDraft('')
-      void send(draft)
+      void send(message)
     }
   }
 
@@ -33,7 +40,7 @@ export function RunButton() {
       disabled={busy || !hasAgent}
       title={
         hasAgent
-          ? "Lancer l'agent avec la demande saisie dans l'onglet Exécution"
+          ? "Lancer l'agent avec la demande de la discussion, ou le message du bloc Entrée"
           : 'Ajoutez un bloc Agent pour pouvoir exécuter'
       }
       className="af-btn-primary min-w-28 justify-center"

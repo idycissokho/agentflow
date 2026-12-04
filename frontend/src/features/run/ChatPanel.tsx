@@ -95,12 +95,21 @@ export function ChatPanel() {
         </button>
       </div>
       <ol className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite">
-        {welcome ? (
-          <li className="flex animate-fade-up gap-2.5">
-            <Avatar role="agent" />
-            <div className="rounded-2xl rounded-tl-md border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-sm text-slate-700">
-              {welcome}
-            </div>
+        {welcome && messages.length === 0 ? (
+          <li className="animate-fade-up rounded-lg border border-dashed border-leaf-200 bg-leaf-50 p-3">
+            <p className="text-[11px] font-semibold tracking-wide text-leaf-700 uppercase">
+              Message prêt · bloc Entrée
+            </p>
+            <p className="mt-1 text-sm text-slate-800">« {welcome} »</p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void sendMessage(welcome)}
+              className="af-btn-primary mt-2.5 !py-1 text-xs"
+            >
+              <Icons.play size={12} />
+              Envoyer ce message
+            </button>
           </li>
         ) : null}
         {messages.map((m) => (

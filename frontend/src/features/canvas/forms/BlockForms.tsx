@@ -40,7 +40,10 @@ export function InputForm({ nodeId, data }: { nodeId: string; data: InputData })
     update,
   )
   return (
-    <Field label="Message d'accueil" hint="Affiché en haut du panneau de discussion.">
+    <Field
+      label="Message de départ"
+      hint="Demande envoyée à l'agent quand vous cliquez sur Exécuter (si la discussion est vide)."
+    >
       {(id, d) => (
         <textarea
           id={id}

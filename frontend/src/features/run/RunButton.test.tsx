@@ -18,7 +18,8 @@ describe('RunButton', () => {
     useUiStore.setState({ draft: '', runPanelTick: 0 })
   })
 
-  it('opens the execution panel when no request is typed yet', async () => {
+  it('opens the execution panel when there is nothing to send', async () => {
+    useCanvasStore.getState().updateNodeData('in', { welcome_message: '' })
     renderWithClient(<RunButton />)
 
     await userEvent.setup().click(screen.getByRole('button', { name: /Exécuter/ }))
@@ -54,6 +55,25 @@ describe('RunButton', () => {
       'Message reçu',
     )
     expect(screen.getByRole('button', { name: /Exécution…/ })).toBeDisabled()
+  })
+
+  it('sends the message written in the Entrée block when the chat is empty', async () => {
+    let sent: unknown = null
+    routeFetch({
+      'POST /workflows/wf-notes/runs': (init) => {
+        sent = JSON.parse(init?.body as string)
+        return jsonResponse({ run_id: 'r2', thread_id: 't2', events_url: '' }, { status: 202 })
+      },
+    })
+    useCanvasStore.getState().updateNodeData('in', { welcome_message: 'Qui a plus de 12 ?' })
+    useCanvasStore.getState().markSaved(1)
+    renderWithClient(<RunButton />)
+
+    await userEvent.setup().click(screen.getByRole('button', { name: /Exécuter/ }))
+
+    await waitFor(() => {
+      expect(sent).toEqual({ message: 'Qui a plus de 12 ?', thread_id: null })
+    })
   })
 
   it('is disabled without an agent block', () => {
