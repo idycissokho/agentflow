@@ -138,6 +138,7 @@ async def run_demo(
             settings.workspace_dir,
             ping_seconds=settings.sse_ping_seconds,
             secrets=settings.secret_values(),
+            default_model=settings.llm_model,
         )
         try:
             run = await manager.start(wf.id, wf, message, None)

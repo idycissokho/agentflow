@@ -81,12 +81,14 @@ class RunManager:
         *,
         ping_seconds: float = 15,
         secrets: Iterable[str] = (),
+        default_model: str = "",
     ) -> None:
         self._sessions = sessions
         self._checkpointer = checkpointer
         self._llm_factory = llm_factory
         self._workspace_dir = workspace_dir
         self._ping_seconds = ping_seconds
+        self._default_model = default_model
         self._secrets = tuple(secrets)
         self._live: dict[str, _LiveRun] = {}
 
@@ -102,7 +104,9 @@ class RunManager:
             LlmConfigurationError: the model cannot be built (missing key…).
             ConflictError: another run of this conversation is still open.
         """
-        agent = compile_workflow(wf, self._checkpointer, self._llm_factory, self._workspace_dir)
+        agent = compile_workflow(
+            wf, self._checkpointer, self._llm_factory, self._workspace_dir, self._default_model
+        )
         thread = thread_id if (agent.memory and thread_id) else str(uuid.uuid4())
         run_id = str(uuid.uuid4())
         with self._sessions.begin() as session:

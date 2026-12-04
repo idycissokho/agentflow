@@ -58,13 +58,16 @@ def compile_workflow(
     checkpointer: BaseCheckpointSaver[Any],
     llm_factory: LlmFactory,
     workspace_dir: Path,
+    default_model: str = "",
 ) -> CompiledAgent:
     """Validate ``wf``, build its tools and model, and compile the agent graph.
 
     Raises:
         WorkflowInvalidError: if validation reports at least one error.
     """
-    issues = validate_workflow(wf, workspace_dir, ("google", "groq", "ollama"), "google")
+    issues = validate_workflow(
+        wf, workspace_dir, ("google", "groq", "ollama"), "google", default_model
+    )
     if not is_valid(issues):
         raise WorkflowInvalidError(issues)
     agent = next(n for n in wf.nodes if isinstance(n, AgentNode))

@@ -17,6 +17,9 @@ from agentflow.domain.workflow import AgentConfig
 from agentflow.llm.fake import FakeToolCallingModel
 from agentflow.main import create_app
 
+SERVER_MODEL = "test-model"
+"""Server default model (LLM_MODEL): the demo workflow leaves the agent's model empty."""
+
 NOTES_XLSX = Path(__file__).resolve().parents[2] / "workspace" / "data" / "notes_M2GL.xlsx"
 
 
@@ -41,6 +44,7 @@ def settings(tmp_path: Path, workspace: Path) -> Settings:
         google_api_key=None,
         groq_api_key=None,
         sse_ping_seconds=0.05,
+        llm_model=SERVER_MODEL,
     )
 
 

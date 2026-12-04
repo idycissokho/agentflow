@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     sse_ping_seconds: float = Field(default=15, gt=0)
 
     llm_provider: LlmProvider = "google"
+    llm_model: str = ""
+    """Model used by an agent block whose model field is left empty (e.g. openai/gpt-oss-120b)."""
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     ollama_base_url: str = "http://localhost:11434"

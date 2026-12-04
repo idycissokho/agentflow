@@ -23,3 +23,12 @@ async def test_docs_page_is_served(client: httpx.AsyncClient) -> None:
     response = await client.get("/docs")
 
     assert response.status_code == 200
+
+
+async def test_server_config_exposes_defaults_but_no_key(client: httpx.AsyncClient) -> None:
+    response = await client.get("/config")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"llm_provider", "llm_model", "available_providers"}
+    assert body["available_providers"] == ["ollama"]

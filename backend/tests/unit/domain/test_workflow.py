@@ -41,7 +41,8 @@ def test_example_parses_into_typed_nodes() -> None:
     ]
     agent = wf.node("agent")
     assert isinstance(agent, AgentNode)
-    assert agent.data.model == "openai/gpt-oss-120b"
+    assert agent.data.model == ""  # automatic: the server's LLM_MODEL applies
+    assert agent.data.provider is None
     assert wf.node("nope") is None
 
 

@@ -146,15 +146,15 @@ async def test_validate_valid_workflow_reports_missing_key_warning(
 
 
 async def test_validate_reports_issues_per_block(client: httpx.AsyncClient) -> None:
-    data = set_node(example(), "agent", model="")
-    set_node(data, "excel", root="inexistant")
+    data = set_node(example(), "fs", root="inexistant")
+    set_node(data, "excel", allow_read=False, allow_write=False)
     await create(client, data)
 
     body = (await client.post("/workflows/wf-notes/validate")).json()
 
     assert body["valid"] is False
     codes = {(i["node_id"], i["code"]) for i in body["issues"]}
-    assert {("agent", "MODEL_MISSING"), ("excel", "ROOT_NOT_FOUND")} <= codes
+    assert {("fs", "ROOT_NOT_FOUND"), ("excel", "NO_PERMISSION")} <= codes
 
 
 async def test_validate_unknown_is_404(client: httpx.AsyncClient) -> None:

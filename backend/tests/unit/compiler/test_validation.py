@@ -30,11 +30,14 @@ def check(workspace: Path) -> Callable[..., list[ValidationIssue]]:
     def run(
         mutate: Mutation | None = None,
         providers: Collection[Provider] = ALL_PROVIDERS,
+        default_model: str = "server-model",
     ) -> list[ValidationIssue]:
         data = _example()
         if mutate:
             mutate(data)
-        return validate_workflow(Workflow.model_validate(data), workspace, providers, "google")
+        return validate_workflow(
+            Workflow.model_validate(data), workspace, providers, "google", default_model
+        )
 
     return run
 
@@ -124,7 +127,7 @@ def test_model_missing(check: Callable[..., list[ValidationIssue]], model: str) 
     def mutate(d: dict[str, Any]) -> None:
         _node(d, "agent")["data"]["model"] = model
 
-    assert ("agent", "MODEL_MISSING") in _codes(check(mutate))
+    assert ("agent", "MODEL_MISSING") in _codes(check(mutate, default_model=""))
 
 
 # ------------------------------------------------------------------ TOOL_NOT_CONNECTED
@@ -237,7 +240,7 @@ def test_provider_unavailable_is_a_warning(check: Callable[..., list[ValidationI
 def test_provider_inferred_from_model(check: Callable[..., list[ValidationIssue]]) -> None:
     def mutate(d: dict[str, Any]) -> None:
         data = _node(d, "agent")["data"]
-        del data["provider"]
+        data.pop("provider", None)
         data["model"] = "llama3.2:3b"
 
     assert check(mutate, providers=("ollama",)) == []
@@ -252,7 +255,7 @@ def test_every_issue_is_reported_at_once(check: Callable[..., list[ValidationIss
         _node(d, "excel")["data"]["root"] = "nope"
         d["edges"] = [e for e in d["edges"] if e["id"] not in ("e1", "e3")]
 
-    assert sorted(i.code for i in check(mutate)) == [
+    assert sorted(i.code for i in check(mutate, default_model="")) == [
         "INPUT_MISSING",
         "MODEL_MISSING",
         "ROOT_NOT_FOUND",
@@ -269,3 +272,15 @@ def test_tool_duplicate(check: Callable[..., list[ValidationIssue]]) -> None:
         d["edges"].append({"id": "e9", "source": "fs2", "target": "agent", "targetHandle": "tools"})
 
     assert _codes(check(mutate)) == [("fs2", "TOOL_DUPLICATE")]
+
+
+def test_server_default_model_satisfies_empty_agent_model(workspace: Path) -> None:
+    data = _example()
+    _node(data, "agent")["data"]["model"] = ""
+    wf = Workflow.model_validate(data)
+
+    without = validate_workflow(wf, workspace, ALL_PROVIDERS, "google")
+    with_default = validate_workflow(wf, workspace, ALL_PROVIDERS, "google", "openai/gpt-oss-120b")
+
+    assert "MODEL_MISSING" in [i.code for i in without]
+    assert with_default == []

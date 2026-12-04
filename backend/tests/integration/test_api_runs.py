@@ -93,14 +93,14 @@ async def test_empty_message_is_422(client: httpx.AsyncClient) -> None:
 
 
 async def test_invalid_workflow_run_is_422_with_issues(client: httpx.AsyncClient) -> None:
-    await create(client, set_node(example(), "agent", model=""))
+    await create(client, set_node(example(), "excel", root="inexistant"))
 
     response = await client.post("/workflows/wf-notes/runs", json={"message": "x"})
 
     assert response.status_code == 422
     body = response.json()
     assert body["type"].endswith("workflow-invalid")
-    assert [(e["node_id"], e["code"]) for e in body["errors"]] == [("agent", "MODEL_MISSING")]
+    assert [(e["node_id"], e["code"]) for e in body["errors"]] == [("excel", "ROOT_NOT_FOUND")]
 
 
 async def test_missing_provider_key_is_422(client: httpx.AsyncClient, script: Script) -> None:

@@ -79,14 +79,16 @@ async def test_invalid_workflow_is_reported(settings: Settings, tmp_path: Path) 
     async def never(_a: dict[str, Any]) -> tuple[bool, str | None]:
         raise AssertionError
 
+    no_default = settings.model_copy(update={"llm_model": ""})  # no LLM_MODEL either
     status = await run_demo(
-        path, "x", settings, lambda _c: FakeToolCallingModel(), never, lines.append
+        path, "x", no_default, lambda _c: FakeToolCallingModel(), never, lines.append
     )
 
     assert status == "invalid"
     assert lines == [
         "Workflow invalide :",
-        "  - [agent] MODEL_MISSING : Choisissez un modèle pour l'agent.",
+        "  - [agent] MODEL_MISSING : Choisissez un modèle pour l'agent "
+        "(ou définissez LLM_MODEL sur le serveur).",
     ]
 
 

@@ -125,3 +125,20 @@ def test_fake_records_non_tool_bindings() -> None:
     fake.bind_tools([{"name": "x"}])
 
     assert fake.bound_tools == ["{'name': 'x'}"]
+
+
+def test_empty_model_uses_server_default() -> None:
+    model = create_chat_model(
+        AgentConfig(model=""),
+        _settings(
+            llm_provider="groq", llm_model="openai/gpt-oss-120b", groq_api_key=SecretStr("k")
+        ),
+    )
+
+    assert type(model).__name__ == "ChatGroq"
+    assert model.model_name == "openai/gpt-oss-120b"  # type: ignore[attr-defined]
+
+
+def test_no_model_anywhere_is_explicit() -> None:
+    with pytest.raises(LlmConfigurationError, match="LLM_MODEL"):
+        create_chat_model(AgentConfig(model=""), _settings())

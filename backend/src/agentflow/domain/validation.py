@@ -126,6 +126,7 @@ def validate_workflow(
     workspace_dir: Path,
     available_providers: Collection[Provider],
     default_provider: Provider,
+    default_model: str = "",
 ) -> list[ValidationIssue]:
     """Return every issue of ``wf`` (empty list = valid).
 
@@ -134,6 +135,7 @@ def validate_workflow(
         workspace_dir: the server ``WORKSPACE_DIR``, under which tool roots must exist.
         available_providers: providers for which the server has credentials.
         default_provider: ``LLM_PROVIDER``, used when the agent's provider can't be inferred.
+        default_model: ``LLM_MODEL``, used when the agent block leaves its model empty.
     """
     issues: list[ValidationIssue] = []
     agents = [n for n in wf.nodes if isinstance(n, AgentNode)]
@@ -164,12 +166,15 @@ def validate_workflow(
                     message="Reliez l'agent à un bloc Sortie.",
                 )
             )
-        if not agent.data.model.strip():
+        if not agent.data.model.strip() and not default_model.strip():
             issues.append(
                 ValidationIssue(
                     node_id=agent.id,
                     code="MODEL_MISSING",
-                    message="Choisissez un modèle pour l'agent.",
+                    message=(
+                        "Choisissez un modèle pour l'agent "
+                        "(ou définissez LLM_MODEL sur le serveur)."
+                    ),
                 )
             )
         provider = agent.data.resolved_provider(default_provider)

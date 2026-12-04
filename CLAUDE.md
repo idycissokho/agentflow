@@ -270,8 +270,9 @@ Le format reprend `nodes` / `edges` de React Flow (`toObject()` côté front), e
 - `viewport` (`{x, y, zoom}`) est optionnel au niveau du workflow : il permet de restaurer la vue du canevas (F5).
 - Les champs ajoutés par React Flow sur les nœuds et arêtes (`measured`, `selected`, `animated`…) sont **ignorés** ;
   `extra="forbid"` s'applique aux configurations (`data`) et à l'enveloppe du workflow.
-- `model` peut être vide pour permettre d'**enregistrer un brouillon** : c'est `validate_workflow` qui signale
-  `MODEL_MISSING` sur le bloc (sinon le code ne pourrait jamais apparaître).
+- `model` peut être vide : le serveur applique alors **`LLM_MODEL`** (variable d'environnement, comme `LLM_PROVIDER`
+  pour le fournisseur). `validate_workflow` ne signale `MODEL_MISSING` que si ni le bloc ni le serveur n'ont de modèle.
+  Le canevas affiche ce modèle « automatique » sur le bloc Agent (route `GET /config`).
 - Un `root` absolu ou contenant `..` est refusé dès Pydantic (`422`) ; l'existence du dossier et l'évasion par lien
   symbolique sont signalées par la validation sémantique (`ROOT_NOT_FOUND` / `ROOT_OUTSIDE_WORKSPACE`).
 - Les blocs outils héritent de `ToolConfig` (`root`, `human_review`, `has_operation()`) : la validation et le
@@ -312,6 +313,7 @@ Conventions :
 | Méthode | Route | Corps | Réponse | Rôle |
 |---------|-------|-------|---------|------|
 | GET | `/health` | — | `200 {"status":"ok"}` | Sonde de vie |
+| GET | `/config` | — | `200 {"llm_provider","llm_model","available_providers"}` | Valeurs par défaut du serveur (jamais de clé) |
 | GET | `/workflows` | — | `200 [WorkflowSummary]` | Liste (ajout utile pour l'UI) |
 | POST | `/workflows` | `Workflow` | `201 Workflow` | Créer |
 | GET | `/workflows/{id}` | — | `200 Workflow` | Charger |

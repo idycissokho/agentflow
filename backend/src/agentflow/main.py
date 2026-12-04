@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from agentflow.api.routes import health, runs, workflows
+from agentflow.api.routes import health, runs, server_config, workflows
 from agentflow.core.config import Settings, get_settings
 from agentflow.core.errors import problem_response, register_error_handlers
 from agentflow.core.logging import configure_logging
@@ -74,6 +74,7 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
                 settings.workspace_dir,
                 available_providers(settings),
                 settings.llm_provider,
+                settings.llm_model,
             )
             manager = RunManager(
                 sessions,
@@ -82,6 +83,7 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
                 settings.workspace_dir,
                 ping_seconds=settings.sse_ping_seconds,
                 secrets=settings.secret_values(),
+                default_model=settings.llm_model,
             )
             app.state.run_manager = manager
             try:
@@ -103,6 +105,7 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
     app.add_exception_handler(WorkflowInvalidError, _invalid_workflow)
     app.add_exception_handler(LlmConfigurationError, _llm_unavailable)
     app.include_router(health.router)
+    app.include_router(server_config.router)
     app.include_router(workflows.router)
     app.include_router(runs.router)
     return app

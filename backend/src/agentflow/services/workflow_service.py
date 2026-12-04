@@ -46,11 +46,13 @@ class WorkflowService:
         workspace_dir: Path,
         providers: frozenset[Provider],
         default_provider: Provider,
+        default_model: str = "",
     ) -> None:
         self._sessions = sessions
         self._workspace_dir = workspace_dir
         self._providers = providers
         self._default_provider = default_provider
+        self._default_model = default_model
 
     def summaries(self, limit: int, cursor: str | None) -> list[WorkflowInfo]:
         """Workflows ordered by id, after ``cursor``."""
@@ -95,7 +97,9 @@ class WorkflowService:
     def validate(self, workflow_id: str) -> list[ValidationIssue]:
         """Semantic validation of a saved workflow."""
         wf = self.get(workflow_id).workflow
-        return validate_workflow(wf, self._workspace_dir, self._providers, self._default_provider)
+        return validate_workflow(
+            wf, self._workspace_dir, self._providers, self._default_provider, self._default_model
+        )
 
     @staticmethod
     def _row(session: Session, workflow_id: str) -> WorkflowRow:

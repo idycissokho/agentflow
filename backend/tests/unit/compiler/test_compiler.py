@@ -61,6 +61,7 @@ class Harness:
             checkpointer or InMemorySaver(),
             lambda _cfg: self.fake,
             self.workspace,
+            "server-model",
         )
 
     @staticmethod
@@ -179,9 +180,9 @@ def test_agent_without_tools_is_not_bound(h: Harness) -> None:
 
 def test_invalid_workflow_is_refused(h: Harness) -> None:
     with pytest.raises(WorkflowInvalidError) as excinfo:
-        h.compile([], _set("agent", model=""))
+        h.compile([], _set("excel", root="inexistant"))
 
-    assert [i.code for i in excinfo.value.issues] == ["MODEL_MISSING"]
+    assert [i.code for i in excinfo.value.issues] == ["ROOT_NOT_FOUND"]
 
 
 def test_duplicate_tool_type_is_refused(h: Harness) -> None:

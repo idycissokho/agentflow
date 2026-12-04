@@ -32,6 +32,13 @@ def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
     Raises:
         LlmConfigurationError: if the provider's key is not configured.
     """
+    model = cfg.model.strip() or settings.llm_model.strip()
+    if not model:
+        raise LlmConfigurationError(
+            "Aucun modèle : renseignez-le dans le bloc Agent "
+            "ou définissez LLM_MODEL sur le serveur."
+        )
+    cfg = cfg.model_copy(update={"model": model})
     provider = cfg.resolved_provider(settings.llm_provider)
     if provider == "ollama":
         from langchain_ollama import ChatOllama
