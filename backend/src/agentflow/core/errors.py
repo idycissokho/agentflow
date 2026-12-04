@@ -53,6 +53,14 @@ class BadRequestError(AppError):
     title = "Requête invalide"
 
 
+class PayloadTooLargeError(AppError):
+    """The uploaded file exceeds the allowed size."""
+
+    status = 413
+    code = "payload-too-large"
+    title = "Fichier trop volumineux"
+
+
 class UnprocessableError(AppError):
     """The request is well-formed but semantically invalid (e.g. invalid workflow)."""
 

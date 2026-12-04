@@ -223,7 +223,9 @@ async def test_system_prompt_and_safety_rules_are_sent_first(h: Harness) -> None
 
     first = h.fake.calls[0]
     assert isinstance(first[0], SystemMessage)
-    assert first[0].content == f"Tu es un assistant.\n\n{METHOD_PROMPT}\n\n{SAFETY_PROMPT}"
+    system = first[0].text
+    assert system.startswith("Tu es un assistant.\n\nClasseurs disponibles")
+    assert system.endswith(f"\n\n{METHOD_PROMPT}\n\n{SAFETY_PROMPT}")
     assert isinstance(first[1], HumanMessage)
 
 
@@ -480,3 +482,15 @@ async def test_empty_answer_without_reason_is_explained(h: Harness) -> None:
 
     message = next(e for e in events if e.event == "message")
     assert "raison : inconnue" in message.payload["content"]
+
+
+async def test_agent_is_told_which_workbooks_exist(h: Harness) -> None:
+    agent = h.compile([AIMessage(content="ok")])
+
+    await h.start(agent)
+
+    system = h.fake.calls[0][0].content
+    assert (
+        "Classeurs disponibles pour l'outil Excel « excel » (dossier « data ») : notes_M2GL.xlsx."
+        in system
+    )

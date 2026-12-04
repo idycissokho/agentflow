@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from agentflow.api.routes import health, runs, server_config, workflows
+from agentflow.api.routes import health, runs, server_config, workflows, workspace
 from agentflow.core.config import Settings, get_settings
 from agentflow.core.errors import problem_response, register_error_handlers
 from agentflow.core.logging import configure_logging
@@ -26,6 +26,7 @@ from agentflow.persistence import repositories as repo
 from agentflow.persistence.db import create_schema, make_engine, make_session_factory
 from agentflow.services.run_service import RunManager
 from agentflow.services.workflow_service import WorkflowService
+from agentflow.services.workspace_service import WorkspaceService
 
 
 async def _invalid_workflow(request: Request, exc: Exception) -> JSONResponse:
@@ -96,6 +97,7 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
     app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.model_catalog = ModelCatalog(settings)
+    app.state.workspace_service = WorkspaceService(settings.workspace_dir)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -110,4 +112,5 @@ def create_app(settings: Settings | None = None, llm_factory: LlmFactory | None 
     app.include_router(server_config.router)
     app.include_router(workflows.router)
     app.include_router(runs.router)
+    app.include_router(workspace.router)
     return app

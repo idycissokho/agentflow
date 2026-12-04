@@ -449,3 +449,45 @@ def test_concurrent_writes_on_same_workbook_are_serialized(
 
     ws = load_workbook(data / NOTES)["Infos"]
     assert [ws[f"E{i}"].value for i in range(1, 17)] == list(range(1, 17))
+
+
+def test_excel_context_names_the_workbooks(workspace: Path, data: Path) -> None:
+    from agentflow.tools.excel import excel_context, list_workbooks
+
+    (data / "sub").mkdir()
+    (data / "sub" / "b.xlsx").write_bytes(b"x")
+    (data / ".hidden").mkdir()
+    (data / ".hidden" / "c.xlsx").write_bytes(b"x")
+    outside = workspace.parent / "outside.xlsx"
+    outside.write_bytes(b"x")
+    (data / "link.xlsx").symlink_to(outside)  # points outside the sandbox: never listed
+
+    assert [w["nom"] for w in list_workbooks("data", workspace)] == [
+        "notes_M2GL.xlsx",
+        "sub/b.xlsx",
+    ]
+    assert excel_context("excel", ExcelConfig(root="data"), workspace) == (
+        "Classeurs disponibles pour l'outil Excel « excel » (dossier « data ») : "
+        "notes_M2GL.xlsx, sub/b.xlsx."
+    )
+    (data / "notes_M2GL.xlsx").unlink()
+    (data / "sub" / "b.xlsx").unlink()
+    empty = excel_context("excel", ExcelConfig(root="data"), workspace)
+    assert empty is not None
+    assert empty.endswith("aucun pour l'instant.")
+    assert excel_context("excel", ExcelConfig.model_construct(root="absent"), workspace) is None
+
+
+def test_workbook_listing_is_capped(
+    workspace: Path, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import agentflow.tools.excel as excel_module
+
+    for name in ("a.xlsx", "b.xlsx"):
+        (data / name).write_bytes(b"x")
+    monkeypatch.setattr(excel_module, "MAX_LISTED_WORKBOOKS", 2)
+
+    assert [w["nom"] for w in excel_module.list_workbooks("data", workspace)] == [
+        "a.xlsx",
+        "b.xlsx",
+    ]

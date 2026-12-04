@@ -24,7 +24,7 @@ from agentflow.compiler.state import AgentState
 from agentflow.domain.validation import WorkflowInvalidError, is_valid, validate_workflow
 from agentflow.domain.workflow import AgentNode, OutputNode, ToolConfig, Workflow
 from agentflow.llm.factory import LlmFactory
-from agentflow.tools.registry import FABRIQUES
+from agentflow.tools.registry import CONTEXTS, FABRIQUES
 
 AgentGraph = CompiledStateGraph[AgentState, Any, AgentState, AgentState]
 
@@ -51,6 +51,16 @@ def _build_tools(wf: Workflow, workspace_dir: Path) -> tuple[list[BaseTool], dic
                 tools.append(tool)
                 index[tool.name] = node.id
     return tools, index
+
+
+def _tool_contexts(wf: Workflow, workspace_dir: Path) -> str:
+    """Lines that tool blocks add to the system prompt (e.g. the workbooks they can reach)."""
+    lines = [
+        CONTEXTS[node.type](node.id, node.data, workspace_dir)
+        for node in wf.nodes
+        if node.type in CONTEXTS and isinstance(node.data, ToolConfig)
+    ]
+    return "\n".join(line for line in lines if line)
 
 
 def compile_workflow(
@@ -86,7 +96,16 @@ def compile_workflow(
     builder = StateGraph(AgentState)
     builder.add_node(
         CALL_MODEL,
-        make_call_model(model, agent.data.system_prompt, agent.data.max_iterations, agent.id),
+        make_call_model(
+            model,
+            "\n\n".join(
+                part
+                for part in (agent.data.system_prompt, _tool_contexts(wf, workspace_dir))
+                if part.strip()
+            ),
+            agent.data.max_iterations,
+            agent.id,
+        ),
     )
     builder.add_node(HUMAN_REVIEW, make_human_review({t.name: t for t in tools}))
     builder.add_node(

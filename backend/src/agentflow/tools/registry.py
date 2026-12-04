@@ -12,7 +12,7 @@ from typing import Any
 
 from langchain_core.tools import BaseTool
 
-from agentflow.tools.excel import fabrique_excel
+from agentflow.tools.excel import excel_context, fabrique_excel
 from agentflow.tools.filesystem import fabrique_fs
 
 ToolFactory = Callable[[str, Any, Path], list[BaseTool]]
@@ -21,3 +21,10 @@ FABRIQUES: dict[str, ToolFactory] = {
     "excel_tool": fabrique_excel,
     "fs_tool": fabrique_fs,
 }
+
+ToolContext = Callable[[str, Any, Path], str | None]
+
+CONTEXTS: dict[str, ToolContext] = {
+    "excel_tool": excel_context,
+}
+"""Optional line added to the agent's system prompt (e.g. the workbooks it can reach)."""

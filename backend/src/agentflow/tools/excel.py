@@ -11,7 +11,7 @@ import re
 import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 from agentflow.domain.workflow import ExcelConfig
 from agentflow.tools.common import ToolInputError, build_tool
-from agentflow.tools.sandbox import MAX_FILE_BYTES, Sandbox, atomic_write
+from agentflow.tools.sandbox import MAX_FILE_BYTES, Sandbox, SandboxError, atomic_write
 
 MAX_ROWS = 500
 """Maximum number of rows returned to the model by one read."""
@@ -398,4 +398,49 @@ def _tool(
         node_id=node_id,
         writes=writes,
         human_review=config.human_review,
+    )
+
+
+MAX_LISTED_WORKBOOKS = 50
+
+
+def list_workbooks(root: str, base: Path) -> list[dict[str, Any]]:
+    """Workbooks (.xlsx) under ``base / root``: relative name, size and modification date.
+
+    Raises:
+        SandboxError: invalid or missing root.
+    """
+    sandbox = Sandbox(base, root, EXTENSIONS)
+    found = []
+    for path in sorted(sandbox.root.rglob("*.xlsx")):
+        relative = sandbox.display(path)
+        if any(part.startswith((".", "~$")) for part in Path(relative).parts):
+            continue  # hidden folders, temporary and lock files
+        if not path.resolve().is_relative_to(sandbox.root):
+            continue  # symlink pointing outside
+        stat = path.stat()
+        found.append(
+            {
+                "nom": relative,
+                "taille": stat.st_size,
+                "modifie": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(
+                    timespec="seconds"
+                ),
+            }
+        )
+        if len(found) == MAX_LISTED_WORKBOOKS:
+            break
+    return found
+
+
+def excel_context(node_id: str, config: ExcelConfig, base: Path) -> str | None:
+    """System-prompt line naming the workbooks this Excel block can reach."""
+    try:
+        names = [w["nom"] for w in list_workbooks(config.root, base)]
+    except SandboxError:
+        return None
+    listed = ", ".join(names) if names else "aucun pour l'instant"
+    return (
+        f"Classeurs disponibles pour l'outil Excel « {node_id} » "
+        f"(dossier « {config.root} ») : {listed}."
     )
