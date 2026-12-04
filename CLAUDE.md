@@ -89,7 +89,7 @@ l'agent réel du scénario de démonstration (§12).
 | IA | LangChain (outils, modèles), LangGraph (StateGraph, ToolNode, interrupt, checkpointer SQLite) | Moteur d'agent |
 | Excel | openpyxl | Tool01 |
 | Persistance | SQLAlchemy 2 + SQLite (+ Alembic) | Workflows, runs, événements, journal d'outils |
-| LLM | Gemini (clé gratuite), GroqCloud ou Ollama (local) | Choix par variable d'environnement |
+| LLM | Gemini (clé gratuite), GroqCloud, OpenRouter (modèles `:free`) ou Ollama (local) | Choix par variable d'environnement ; catalogue des modèles gratuits (ADR 0006) |
 | Qualité back | uv, ruff (lint + format), mypy `--strict`, pytest, pytest-asyncio, pytest-cov | |
 | Qualité front | ESLint, Prettier, Vitest, Testing Library | |
 | Livraison | Docker Compose, GitHub Actions (bonus), pre-commit | |
@@ -313,7 +313,7 @@ Conventions :
 | Méthode | Route | Corps | Réponse | Rôle |
 |---------|-------|-------|---------|------|
 | GET | `/health` | — | `200 {"status":"ok"}` | Sonde de vie |
-| GET | `/config` | — | `200 {"llm_provider","llm_model","available_providers"}` | Valeurs par défaut du serveur (jamais de clé) |
+| GET | `/config` | — | `200 {"llm_provider","llm_model","available_providers","models"}` | Valeurs par défaut du serveur et modèles gratuits proposés (jamais de clé) |
 | GET | `/workflows` | — | `200 [WorkflowSummary]` | Liste (ajout utile pour l'UI) |
 | POST | `/workflows` | `Workflow` | `201 Workflow` | Créer |
 | GET | `/workflows/{id}` | — | `200 Workflow` | Charger |

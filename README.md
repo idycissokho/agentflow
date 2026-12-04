@@ -34,9 +34,11 @@ ni dans le dépôt** : uniquement dans `.env` (ignoré par Git).
 
 | Variable | Rôle |
 |----------|------|
-| `LLM_PROVIDER` | Fournisseur par défaut : `google`, `groq` ou `ollama` |
+| `LLM_PROVIDER` | Fournisseur par défaut : `google`, `groq`, `openrouter` ou `ollama` |
+| `LLM_MODEL` | Modèle utilisé quand le bloc Agent est sur « Automatique » (ex. `openai/gpt-oss-120b`) |
 | `GOOGLE_API_KEY` | Clé Gemini (gratuite sur Google AI Studio) |
-| `GROQ_API_KEY` | Clé GroqCloud |
+| `GROQ_API_KEY` | Clé GroqCloud (gratuite) |
+| `OPENROUTER_API_KEY` | Clé OpenRouter (gratuite) : ajoute les modèles `:free` au choix du bloc Agent |
 | `OLLAMA_BASE_URL` | Serveur Ollama local (aucune clé) |
 | `WORKSPACE_DIR` | Dossier de travail des outils (par défaut `workspace/`) |
 
