@@ -32,7 +32,7 @@ interface BaseNodeProps {
 function StatusMark({ status }: { status: NodeStatus }) {
   if (status === 'done') {
     return (
-      <span className="grid h-5 w-5 place-items-center rounded-full bg-leaf-500 text-white">
+      <span className="af-pop grid h-5 w-5 place-items-center rounded-full bg-leaf-500 text-white">
         <Icons.check size={12} strokeWidth={2.5} />
       </span>
     )
@@ -44,11 +44,18 @@ function StatusMark({ status }: { status: NodeStatus }) {
       </span>
     )
   }
-  if (status === 'running' || status === 'awaiting') {
+  if (status === 'running') {
     return (
-      <span className="relative flex h-2.5 w-2.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf-500 opacity-60" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-leaf-500" />
+      <span
+        className="h-5 w-5 animate-spin rounded-full border-2 border-amber-200 border-t-amber-500"
+        aria-hidden="true"
+      />
+    )
+  }
+  if (status === 'awaiting') {
+    return (
+      <span className="grid h-5 w-5 place-items-center rounded-full bg-amber-400 text-white">
+        <Icons.shield size={12} strokeWidth={2.4} />
       </span>
     )
   }
@@ -83,7 +90,17 @@ export function BaseNode({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-slate-900">{info.label}</p>
-          <p className="truncate text-[11px] text-slate-500">
+          <p
+            className={`truncate text-[11px] ${
+              status === 'running' || status === 'awaiting'
+                ? 'font-medium text-amber-600'
+                : status === 'done'
+                  ? 'font-medium text-leaf-600'
+                  : status === 'error'
+                    ? 'font-medium text-rose-600'
+                    : 'text-slate-500'
+            }`}
+          >
             {status === 'idle' ? info.description : STATUS_LABEL[status]}
           </p>
         </div>
@@ -94,7 +111,12 @@ export function BaseNode({
           {children}
         </div>
       ) : null}
-      {status === 'running' ? <span className="af-progress" aria-hidden="true" /> : null}
+      {status === 'running' ? (
+        <>
+          <span className="af-node-ring" aria-hidden="true" />
+          <span className="af-progress" aria-hidden="true" />
+        </>
+      ) : null}
       {badge.length > 0 ? (
         <span
           role="img"

@@ -10,12 +10,24 @@ import {
   type OutputFlowNode,
 } from '@/lib/blocks'
 import { useServerConfig } from '@/api/queries'
+import { useRunStore } from '@/store/runStore'
 import { useNodeDecorations } from '@/store/selectors'
 
 import { BaseNode, Flag, NodeRow } from './BaseNode'
 
 export function InputNode({ id, data, selected }: NodeProps<InputFlowNode>) {
-  const deco = useNodeDecorations(id)
+  const decorations = useNodeDecorations(id)
+  // The entry block "fires" when a message leaves, then stays done for the run.
+  const runStatus = useRunStore((s) => s.status)
+  const deco = {
+    ...decorations,
+    status:
+      runStatus === 'starting'
+        ? ('running' as const)
+        : runStatus === 'idle'
+          ? decorations.status
+          : ('done' as const),
+  }
   return (
     <BaseNode
       type="input"
