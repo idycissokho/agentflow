@@ -18,6 +18,7 @@ dependencies = [
     "sqlalchemy>=2.1.9",
     "alembic>=1.20.1",
     "aiosqlite>=0.22.1",
+    "langchain-openai>=1.8.5",
 ]
 
 [dependency-groups]
