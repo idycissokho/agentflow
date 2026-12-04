@@ -107,7 +107,7 @@ export function WorkflowToolbar() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] py-1 pr-2 pl-3">
+      <div className="flex items-center gap-2 rounded-xl border border-mist-200 bg-mist-50 py-1 pr-2 pl-3">
         <label className="sr-only" htmlFor="workflow-name">
           Nom du workflow
         </label>
@@ -117,16 +117,16 @@ export function WorkflowToolbar() {
           onChange={(e) => {
             setName(e.target.value)
           }}
-          className="w-52 bg-transparent text-sm font-medium text-slate-100 focus:outline-none"
+          className="w-52 bg-transparent text-sm font-medium text-slate-900 focus:outline-none"
         />
         <span
           aria-live="polite"
           className={`af-chip ${
             dirty
-              ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+              ? 'border-leaf-200 bg-leaf-50 text-leaf-700'
               : version === null
-                ? 'border-white/10 bg-white/[0.03] text-slate-400'
-                : 'border-brand-500/30 bg-brand-500/10 text-brand-300'
+                ? 'border-mist-300 bg-mist-50 text-slate-600'
+                : 'border-leaf-200 bg-leaf-50 text-leaf-700'
           }`}
         >
           {dirty ? '● modifié' : version === null ? 'non enregistré' : `v${version}`}
@@ -139,7 +139,7 @@ export function WorkflowToolbar() {
         id="workflow-open"
         value=""
         onChange={(e) => void open(e.target.value)}
-        className="af-btn w-36 cursor-pointer appearance-none truncate bg-ink-850 pr-3"
+        className="af-btn w-36 cursor-pointer appearance-none truncate bg-white pr-3"
       >
         <option value="">Ouvrir…</option>
         {(workflows.data ?? []).map((w) => (
@@ -162,19 +162,19 @@ export function WorkflowToolbar() {
         <Icons.plus size={15} />
         Nouveau
       </button>
-      <div className="flex items-center rounded-lg border border-white/10 bg-white/[0.03]">
+      <div className="flex items-center rounded-lg border border-mist-300 bg-mist-50">
         <button
           type="button"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-300 transition hover:text-white"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-700 transition hover:text-slate-900"
           onClick={() => fileInput.current?.click()}
         >
           <Icons.upload size={15} />
           Importer
         </button>
-        <span className="h-4 w-px bg-white/10" aria-hidden="true" />
+        <span className="h-4 w-px bg-mist-100" aria-hidden="true" />
         <button
           type="button"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-300 transition hover:text-white"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-700 transition hover:text-slate-900"
           onClick={onExport}
         >
           <Icons.download size={15} />
@@ -187,7 +187,7 @@ export function WorkflowToolbar() {
         onClick={() => void onValidate()}
         disabled={validating}
       >
-        <Icons.shield size={15} className="text-cyan-300" />
+        <Icons.shield size={15} className="text-leaf-600" />
         {validating ? 'Validation…' : 'Valider'}
       </button>
       <button
@@ -211,15 +211,15 @@ export function WorkflowToolbar() {
         ? createPortal(
             <div
               role={notice.kind === 'error' ? 'alert' : 'status'}
-              className={`af-card fixed right-[27.5rem] bottom-6 z-40 flex max-w-sm animate-fade-up items-start gap-2.5 bg-ink-850/95 px-3.5 py-3 text-sm ${
-                notice.kind === 'error' ? 'text-rose-200' : 'text-slate-200'
+              className={`af-card fixed right-[27.5rem] bottom-6 z-40 flex max-w-sm animate-fade-up items-start gap-2.5 bg-white px-3.5 py-3 text-sm ${
+                notice.kind === 'error' ? 'text-rose-700' : 'text-slate-800'
               }`}
             >
               <span
                 className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
                   notice.kind === 'error'
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : 'bg-brand-500/20 text-brand-300'
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-leaf-100 text-leaf-700'
                 }`}
               >
                 {notice.kind === 'error' ? <Icons.alert size={12} /> : <Icons.check size={12} />}
@@ -228,7 +228,7 @@ export function WorkflowToolbar() {
               <button
                 type="button"
                 aria-label="Fermer la notification"
-                className="text-slate-500 hover:text-slate-200"
+                className="text-slate-500 hover:text-slate-900"
                 onClick={() => {
                   setNotice(null)
                 }}

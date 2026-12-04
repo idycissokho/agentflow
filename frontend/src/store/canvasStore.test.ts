@@ -1,7 +1,7 @@
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { exampleWorkflow } from '@/test/fixtures'
+import { exampleWithDefaults, exampleWorkflow } from '@/test/fixtures'
 
 import { useCanvasStore } from './canvasStore'
 
@@ -56,7 +56,7 @@ describe('canvas store', () => {
     expect(store().revision).toBe(before + 1)
     expect(store().dirty).toBe(false)
     expect(store().version).toBe(3)
-    expect(store().toWorkflow()).toEqual({ ...exampleWorkflow(), viewport: null })
+    expect(store().toWorkflow()).toEqual({ ...exampleWithDefaults(), viewport: null })
 
     store().setName('Autre nom')
     expect(store().dirty).toBe(true)

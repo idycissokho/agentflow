@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { exampleWorkflow } from '@/test/fixtures'
+import { exampleWithDefaults, exampleWorkflow } from '@/test/fixtures'
 
 import { fromWorkflow, newWorkflowId, parseWorkflowFile, toWorkflow } from './workflowIO'
 
@@ -12,7 +12,7 @@ describe('workflow JSON', () => {
     const { meta, nodes, edges, viewport } = fromWorkflow(wf)
     const back = toWorkflow(meta, nodes, edges, viewport)
 
-    expect(back).toEqual(wf)
+    expect(back).toEqual({ ...exampleWithDefaults(), viewport: wf.viewport })
   })
 
   it('completes missing block data with defaults and drops UI fields', () => {

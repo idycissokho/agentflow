@@ -1,16 +1,16 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { BLOCKS, type BlockType } from '@/lib/blocks'
-import { BlockIcon } from '@/lib/icons'
+import { BlockIcon, Icons } from '@/lib/icons'
 
 export type NodeStatus = 'idle' | 'running' | 'done' | 'error' | 'awaiting'
 
-const STATUS: Record<NodeStatus, { label: string; dot: string }> = {
-  idle: { label: '', dot: 'bg-slate-600' },
-  running: { label: 'en cours', dot: 'bg-brand-400 animate-pulse' },
-  done: { label: 'terminé', dot: 'bg-emerald-400' },
-  error: { label: 'erreur', dot: 'bg-rose-500' },
-  awaiting: { label: 'validation attendue', dot: 'bg-amber-400 animate-pulse' },
+const STATUS_LABEL: Record<NodeStatus, string> = {
+  idle: '',
+  running: 'en cours',
+  done: 'terminé',
+  error: 'erreur',
+  awaiting: 'validation attendue',
 }
 
 export interface NodeIssue {
@@ -29,7 +29,33 @@ interface BaseNodeProps {
   handles: ReactNode
 }
 
-/** Common frame of every block: glass card, glowing icon tile, run status and issue badge. */
+function StatusMark({ status }: { status: NodeStatus }) {
+  if (status === 'done') {
+    return (
+      <span className="grid h-5 w-5 place-items-center rounded-full bg-leaf-500 text-white">
+        <Icons.check size={12} strokeWidth={2.5} />
+      </span>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <span className="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-white">
+        <Icons.x size={11} strokeWidth={2.5} />
+      </span>
+    )
+  }
+  if (status === 'running' || status === 'awaiting') {
+    return (
+      <span className="relative flex h-2.5 w-2.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf-500 opacity-60" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-leaf-500" />
+      </span>
+    )
+  }
+  return null
+}
+
+/** Common frame of every block (n8n-like card): icon tile, title, body, status. */
 export function BaseNode({
   type,
   id,
@@ -43,61 +69,39 @@ export function BaseNode({
   const errors = issues.filter((i) => i.severity === 'error')
   const badge = errors.length > 0 ? errors : issues
   const tooltip = badge.map((i) => `${i.code} : ${i.message}`).join('\n')
-  const state = STATUS[status]
   return (
     <div
-      className={`af-node relative w-64 rounded-2xl border bg-ink-850/90 text-left backdrop-blur-xl ${
-        selected ? 'border-white/25' : 'border-white/[0.08]'
+      className={`af-node relative w-64 rounded-lg border-[1.5px] bg-white text-left ${
+        selected ? 'border-leaf-500 ring-3 ring-leaf-100' : 'border-mist-300'
       }`}
-      style={{ '--accent': info.accent } as CSSProperties}
-      aria-label={`${info.label} ${id}${status === 'idle' ? '' : ` — ${state.label}`}`}
+      aria-label={`${info.label} ${id}${status === 'idle' ? '' : ` — ${STATUS_LABEL[status]}`}`}
       data-status={status}
     >
-      {status === 'running' ? <span className="af-node-ring" aria-hidden="true" /> : null}
-      <div
-        className="absolute inset-x-4 top-0 h-px opacity-80"
-        style={{ background: `linear-gradient(90deg, transparent, ${info.accent}, transparent)` }}
-        aria-hidden="true"
-      />
-      <div className="flex items-center gap-3 px-3.5 pt-3.5 pb-3">
-        <span
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-          style={{
-            color: info.accent,
-            background: `color-mix(in oklab, ${info.accent} 14%, transparent)`,
-            boxShadow: `0 0 0 1px color-mix(in oklab, ${info.accent} 35%, transparent), 0 6px 18px -6px ${info.accent}`,
-          }}
-        >
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-leaf-200 bg-leaf-50 text-leaf-600">
           <BlockIcon type={type} size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-slate-100">{info.label}</p>
-          <p className="truncate text-[11px] text-slate-500">{info.description}</p>
+          <p className="truncate text-[13px] font-semibold text-slate-900">{info.label}</p>
+          <p className="truncate text-[11px] text-slate-500">
+            {status === 'idle' ? info.description : STATUS_LABEL[status]}
+          </p>
         </div>
-        <span className="flex items-center gap-1.5" title={state.label || 'au repos'}>
-          <span className={`h-2 w-2 rounded-full ${state.dot}`} />
-        </span>
+        <StatusMark status={status} />
       </div>
       {children ? (
-        <div className="space-y-1 border-t border-white/[0.06] px-3.5 py-2.5 text-[11px] text-slate-400">
+        <div className="space-y-1 border-t border-mist-200 bg-mist-50/60 px-3 py-2 text-[11px] text-slate-600">
           {children}
         </div>
       ) : null}
-      <div className="flex items-center justify-between border-t border-white/[0.06] px-3.5 py-1.5">
-        <code className="font-mono text-[10px] text-slate-600">{id}</code>
-        {state.label ? (
-          <span className="text-[10px] font-medium" style={{ color: 'var(--accent)' }}>
-            {state.label}
-          </span>
-        ) : null}
-      </div>
+      {status === 'running' ? <span className="af-progress" aria-hidden="true" /> : null}
       {badge.length > 0 ? (
         <span
           role="img"
           aria-label={`${badge.length} problème(s) : ${tooltip}`}
           title={tooltip}
-          className={`absolute -top-2.5 -right-2.5 grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-bold text-white ring-4 ring-ink-950 ${
-            errors.length > 0 ? 'bg-rose-500' : 'bg-amber-500'
+          className={`absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-white ${
+            errors.length > 0 ? 'bg-rose-600' : 'bg-slate-500'
           }`}
         >
           {badge.length}
@@ -113,19 +117,19 @@ export function NodeRow({ label, children }: { label: string; children: ReactNod
   return (
     <p className="flex items-center justify-between gap-2">
       <span className="text-slate-500">{label}</span>
-      <span className="truncate text-right text-slate-300">{children}</span>
+      <span className="truncate text-right font-medium text-slate-800">{children}</span>
     </p>
   )
 }
 
-/** A tiny on/off pill used in node bodies. */
+/** A small on/off pill used in node bodies. */
 export function Flag({ on, label }: { on: boolean | undefined; label: string }) {
   return (
     <span
       className={`af-chip ${
         on
-          ? 'border-brand-500/30 bg-brand-500/10 text-brand-300'
-          : 'border-white/10 bg-white/[0.03] text-slate-500 line-through decoration-slate-600'
+          ? 'border-leaf-200 bg-leaf-50 text-leaf-700'
+          : 'border-mist-200 bg-white text-slate-400 line-through'
       }`}
     >
       {label}

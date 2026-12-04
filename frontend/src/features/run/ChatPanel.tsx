@@ -13,7 +13,7 @@ import { Markdown } from './Markdown'
 function Avatar({ role }: { role: 'user' | 'agent' | 'system' }) {
   if (role === 'user') {
     return (
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-semibold text-slate-200">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-mist-100 text-[11px] font-semibold text-slate-800">
         Vous
       </span>
     )
@@ -22,8 +22,8 @@ function Avatar({ role }: { role: 'user' | 'agent' | 'system' }) {
     <span
       className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${
         role === 'agent'
-          ? 'bg-brand-500/15 text-brand-300 ring-1 ring-brand-500/30'
-          : 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30'
+          ? 'bg-leaf-50 text-leaf-700 ring-1 ring-leaf-200'
+          : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
       }`}
     >
       {role === 'agent' ? <Icons.agent size={15} /> : <Icons.alert size={14} />}
@@ -116,7 +116,7 @@ export function ChatPanel() {
           type="button"
           onClick={newConversation}
           disabled={busy}
-          className="flex items-center gap-1 text-xs text-slate-400 transition hover:text-brand-300 disabled:opacity-40"
+          className="flex items-center gap-1 text-xs text-slate-600 transition hover:text-leaf-700 disabled:opacity-40"
         >
           <Icons.refresh size={13} />
           Nouvelle conversation
@@ -126,7 +126,7 @@ export function ChatPanel() {
         {welcome ? (
           <li className="flex animate-fade-up gap-2.5">
             <Avatar role="agent" />
-            <div className="rounded-2xl rounded-tl-md border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 text-sm text-slate-300">
+            <div className="rounded-2xl rounded-tl-md border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-sm text-slate-700">
               {welcome}
             </div>
           </li>
@@ -140,10 +140,10 @@ export function ChatPanel() {
             <div
               className={
                 m.role === 'user'
-                  ? 'max-w-[85%] rounded-2xl rounded-tr-md bg-gradient-to-br from-brand-300 to-brand-500 px-3.5 py-2.5 text-sm whitespace-pre-wrap text-ink-950 shadow-[0_8px_24px_-10px_rgba(118,185,0,0.7)]'
+                  ? 'max-w-[85%] rounded-2xl rounded-tr-md bg-gradient-to-br from-leaf-500 to-leaf-600 px-3.5 py-2.5 text-sm whitespace-pre-wrap text-white shadow-sm'
                   : m.role === 'agent'
-                    ? 'min-w-0 flex-1 rounded-2xl rounded-tl-md border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 text-slate-200'
-                    : 'min-w-0 flex-1 rounded-2xl rounded-tl-md border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200'
+                    ? 'min-w-0 flex-1 rounded-2xl rounded-tl-md border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-slate-800'
+                    : 'min-w-0 flex-1 rounded-2xl rounded-tl-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700'
               }
             >
               <span className="sr-only">
@@ -166,20 +166,20 @@ export function ChatPanel() {
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400"
+                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-leaf-500"
                   style={{ animationDelay: `${String(i * 120)}ms` }}
                 />
               ))}
             </span>
           ) : null}
-          <span className={busy ? 'af-shimmer font-medium' : 'text-slate-400'}>
+          <span className={busy ? 'text-leaf-700 font-medium' : 'text-slate-600'}>
             {STATUS_TEXT[status]}
           </span>
         </p>
       ) : null}
       <form
         onSubmit={onSubmit}
-        className="relative rounded-2xl border border-white/10 bg-ink-950/70 p-1.5 transition focus-within:border-brand-500/60 focus-within:shadow-[0_0_0_4px_rgba(118,185,0,0.12)]"
+        className="relative rounded-2xl border border-mist-300 bg-white p-1.5 transition focus-within:border-leaf-500 focus-within:shadow-sm"
       >
         <label htmlFor="chat-input" className="sr-only">
           Message pour l'agent
@@ -193,7 +193,7 @@ export function ChatPanel() {
           onKeyDown={onKeyDown}
           rows={3}
           placeholder="Demandez quelque chose à l'agent…  (Entrée pour envoyer)"
-          className="w-full resize-none bg-transparent px-2.5 py-2 pr-14 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none"
+          className="w-full resize-none bg-transparent px-2.5 py-2 pr-14 text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none"
         />
         <button
           type="submit"

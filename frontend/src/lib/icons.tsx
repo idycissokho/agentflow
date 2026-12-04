@@ -165,21 +165,20 @@ export function Logo({ size = 30 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <defs>
         <linearGradient id="af-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c4f56b" />
-          <stop offset="0.55" stopColor="#76b900" />
-          <stop offset="1" stopColor="#22d3ee" />
+          <stop offset="0" stopColor="#2bb767" />
+          <stop offset="1" stopColor="#12703a" />
         </linearGradient>
       </defs>
       <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#af-logo)" />
       <path
         d="M10 11.5h4.5a3 3 0 0 1 3 3v3a3 3 0 0 0 3 3H22"
-        stroke="#07080c"
+        stroke="#ffffff"
         strokeWidth="2.4"
         fill="none"
         strokeLinecap="round"
       />
-      <circle cx="9" cy="11.5" r="2.6" fill="#07080c" />
-      <circle cx="23" cy="20.5" r="2.6" fill="#07080c" />
+      <circle cx="9" cy="11.5" r="2.6" fill="#ffffff" />
+      <circle cx="23" cy="20.5" r="2.6" fill="#ffffff" />
     </svg>
   )
 }

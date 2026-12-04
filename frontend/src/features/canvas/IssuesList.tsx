@@ -45,10 +45,10 @@ export function IssuesList() {
               onClick={() => {
                 focus(issue)
               }}
-              className={`w-full rounded-md border px-2 py-1.5 text-left text-xs hover:shadow focus:ring-2 focus:ring-brand-500/40 focus:outline-none ${
+              className={`w-full rounded-md border px-2 py-1.5 text-left text-xs hover:shadow focus:ring-2 focus:ring-leaf-200 focus:outline-none ${
                 issue.severity === 'error'
-                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-                  : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+                  ? 'border-rose-200 bg-rose-50 text-rose-700'
+                  : 'border-mist-300 bg-mist-50 text-slate-700'
               }`}
             >
               <span className="block font-semibold">

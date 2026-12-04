@@ -13,3 +13,12 @@ export function exampleWorkflow(): Workflow {
 export function node(id: string, type: BlockType): AppNode {
   return { id, type, position: { x: 0, y: 0 }, data: defaultData(type) } as AppNode
 }
+
+/** The demo workflow as the canvas exports it: missing block fields get their defaults. */
+export function exampleWithDefaults(): Workflow {
+  const wf = exampleWorkflow()
+  for (const n of wf.nodes ?? []) {
+    if (n.type === 'agent') n.data = { ...defaultData('agent'), ...n.data }
+  }
+  return wf
+}

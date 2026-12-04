@@ -10,11 +10,12 @@ import {
   type IsValidConnection,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCallback, useEffect, useMemo, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { BLOCK_ORDER, BLOCKS, DRAG_MIME, type AppNode, type BlockType } from '@/lib/blocks'
 import { isValidConnection } from '@/lib/connection'
+import { Icons } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
 import { useRunStore } from '@/store/runStore'
@@ -65,27 +66,19 @@ export function Canvas() {
     const faulty = new Set(issues.map((i) => i.edge_id).filter(Boolean))
     const accentOf = (id: string) => {
       const type = s.nodes.find((n) => n.id === id)?.type
-      return type ? BLOCKS[type].accent : '#a6e33c'
+      return type ? BLOCKS[type].accent : '#1fa155'
     }
     return s.edges.map((e) => {
       if (faulty.has(e.id)) {
-        return { ...e, animated: true, style: { stroke: '#f43f5e', strokeWidth: 2.5 } }
+        return { ...e, animated: true, style: { stroke: '#e11d48', strokeWidth: 2.2 } }
       }
       // Light the link between the agent and the block that is working right now.
       const live = nodeStatus[e.source] === 'running' || nodeStatus[e.target] === 'running'
       const done = nodeStatus[e.source] === 'done' && nodeStatus[e.target] === 'done'
       if (live) {
-        return {
-          ...e,
-          animated: true,
-          style: {
-            stroke: accentOf(e.source),
-            strokeWidth: 2.5,
-            filter: `drop-shadow(0 0 6px ${accentOf(e.source)})`,
-          },
-        }
+        return { ...e, animated: true, style: { stroke: accentOf(e.source), strokeWidth: 2.2 } }
       }
-      return done ? { ...e, style: { stroke: '#4b5a3a', strokeWidth: 2 } } : e
+      return done ? { ...e, style: { stroke: '#1fa155', strokeWidth: 1.8 } } : e
     })
   }, [issues, nodeStatus, s.edges, s.nodes])
 
@@ -111,14 +104,6 @@ export function Canvas() {
 
   return (
     <div className="relative h-full w-full" onDrop={onDrop} onDragOver={onDragOver}>
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(60% 50% at 50% 0%, rgba(118,185,0,0.10), transparent 70%), radial-gradient(40% 40% at 100% 100%, rgba(34,211,238,0.06), transparent 70%)',
-        }}
-        aria-hidden="true"
-      />
       <ReactFlow<AppNode, Edge>
         key={s.revision}
         nodes={s.nodes}
@@ -142,10 +127,9 @@ export function Canvas() {
         fitViewOptions={{ padding: '48px', maxZoom: 1.05 }}
         deleteKeyCode={['Backspace', 'Delete']}
         defaultEdgeOptions={{ type: 'smoothstep' }}
-        className="dark"
         aria-label="Canevas du workflow"
       >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.6} color="#2b3242" />
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="#c9d5cd" />
         <Controls showInteractive={false} />
         <MiniMap
           pannable
@@ -164,31 +148,15 @@ export function Canvas() {
 function EmptyState() {
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center p-8">
-      <div className="max-w-md animate-fade-up text-center">
-        <div className="mx-auto mb-5 flex w-fit items-center gap-2">
-          {BLOCK_ORDER.map((type, i) => (
-            <span
-              key={type}
-              className="h-2.5 w-10 rounded-full"
-              style={
-                {
-                  '--accent': BLOCKS[type].accent,
-                  background: BLOCKS[type].accent,
-                  opacity: 0.85,
-                  animation: `glow 2s ease-in-out ${String(i * 0.2)}s infinite`,
-                } as CSSProperties
-              }
-            />
-          ))}
+      <div className="max-w-sm animate-fade-up rounded-lg border border-mist-200 bg-white p-6 text-center shadow-sm">
+        <div className="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-md border border-leaf-200 bg-leaf-50 text-leaf-600">
+          <Icons.plus size={20} />
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-100">
-          Dessinez votre agent
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          Glissez les blocs de la palette, reliez{' '}
-          <b className="text-slate-200">Entrée → Agent → Sortie</b>, puis branchez les outils sur la
-          poignée <b className="text-violet-300">outils</b>. Ou importez{' '}
-          <code className="font-mono text-brand-300">examples/wf-notes.json</code>.
+        <h2 className="text-base font-semibold text-slate-900">Dessinez votre agent</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Glissez les blocs de la palette, reliez <b>Entrée → Agent → Sortie</b>, puis branchez les
+          outils sur la poignée <b className="text-leaf-700">outils</b>. Ou cliquez sur{' '}
+          <b>Importer</b> pour charger <code className="font-mono text-xs">wf-notes.json</code>.
         </p>
       </div>
     </div>

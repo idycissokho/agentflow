@@ -35,40 +35,34 @@ export function SidePanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="p-3 pb-0">
-        <div
-          role="tablist"
-          aria-label="Panneau latéral"
-          className="flex gap-1 rounded-xl border border-white/[0.07] bg-ink-950/60 p-1"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={tab === t.id}
-              aria-controls={`panel-${t.id}`}
-              onClick={() => {
-                setTab(t.id)
-              }}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${
-                tab === t.id
-                  ? 'bg-white/[0.08] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_6px_16px_-8px_rgba(0,0,0,0.8)]'
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
-            >
-              <span className={tab === t.id ? 'text-brand-400' : ''}>{t.icon}</span>
-              {t.label}
-            </button>
-          ))}
-        </div>
+      <div
+        role="tablist"
+        aria-label="Panneau latéral"
+        className="flex shrink-0 gap-5 border-b border-mist-200 px-4"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            type="button"
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            onClick={() => {
+              setTab(t.id)
+            }}
+            className={`-mb-px flex items-center gap-1.5 border-b-2 py-3 text-[13px] font-medium transition ${
+              tab === t.id
+                ? 'border-leaf-500 text-leaf-700'
+                : 'border-transparent text-slate-500 hover:border-mist-300 hover:text-slate-800'
+            }`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
       </div>
       {tab === 'history' ? (
-        <div
-          id="panel-history"
-          role="tabpanel"
-          className="min-h-0 flex-1 animate-fade-up overflow-y-auto p-4"
-        >
+        <div id="panel-history" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
           <RunHistory
             onOpen={() => {
               setTab('run')
@@ -76,20 +70,12 @@ export function SidePanel() {
           />
         </div>
       ) : tab === 'config' ? (
-        <div
-          id="panel-config"
-          role="tabpanel"
-          className="min-h-0 flex-1 animate-fade-up overflow-y-auto p-4"
-        >
+        <div id="panel-config" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
           <IssuesList />
           <ConfigPanel />
         </div>
       ) : (
-        <div
-          id="panel-run"
-          role="tabpanel"
-          className="flex min-h-0 flex-1 animate-fade-up flex-col gap-4 p-4"
-        >
+        <div id="panel-run" role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-4 p-4">
           <div className="min-h-0 flex-[3]">
             <ChatPanel />
           </div>

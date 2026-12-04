@@ -35,19 +35,10 @@ function ApiStatus() {
     <span
       role="status"
       className={`af-chip ${
-        ok
-          ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
-          : 'border-rose-400/25 bg-rose-400/10 text-rose-300'
+        ok ? 'border-leaf-200 bg-leaf-50 text-leaf-700' : 'border-rose-200 bg-rose-50 text-rose-700'
       }`}
     >
-      <span className="relative flex h-1.5 w-1.5">
-        {ok ? (
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-        ) : null}
-        <span
-          className={`relative inline-flex h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}`}
-        />
-      </span>
+      <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-leaf-500' : 'bg-rose-500'}`} />
       {label}
     </span>
   )
@@ -56,46 +47,31 @@ function ApiStatus() {
 export default function App() {
   return (
     <ReactFlowProvider>
-      <div className="flex h-screen flex-col bg-ink-950 text-slate-200">
-        <header className="relative z-10 flex flex-wrap items-center gap-4 border-b border-white/[0.06] bg-ink-900/80 px-5 py-2.5 backdrop-blur-xl">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <div className="leading-tight">
-              <h1 className="text-[15px] font-semibold tracking-tight text-white">
-                Agent<span className="text-brand-400">Flow</span>
-              </h1>
-              <p className="text-[10px] tracking-wide text-slate-500">
-                Composez · exécutez · supervisez
-              </p>
-            </div>
+      <div className="flex h-screen flex-col bg-mist-50 text-slate-800">
+        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-mist-200 bg-white px-4">
+          <div className="flex items-center gap-2.5">
+            <Logo size={28} />
+            <span className="text-[15px] font-semibold tracking-tight text-slate-900">
+              AgentFlow
+            </span>
           </div>
+          <span className="h-6 w-px bg-mist-200" aria-hidden="true" />
           <ApiStatus />
-          <div className="ml-auto">
+          <div className="ml-auto min-w-0">
             <WorkflowToolbar />
           </div>
-          <div
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-px"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent, rgba(166,227,60,0.5), rgba(34,211,238,0.4), transparent)',
-            }}
-            aria-hidden="true"
-          />
         </header>
-        <main className="grid min-h-0 flex-1 grid-cols-[16rem_1fr_26rem]">
+        <main className="grid min-h-0 flex-1 grid-cols-[15rem_1fr_25rem]">
           <aside
             aria-label="Palette de blocs"
-            className="overflow-y-auto border-r border-white/[0.06] bg-ink-900/60 p-4"
+            className="overflow-y-auto border-r border-mist-200 bg-white p-3"
           >
             <Palette />
           </aside>
-          <section aria-label="Canevas" className="min-h-0 bg-ink-950">
+          <section aria-label="Canevas" className="min-h-0 bg-mist-50">
             <Canvas />
           </section>
-          <aside
-            aria-label="Panneau latéral"
-            className="min-h-0 border-l border-white/[0.06] bg-ink-900/60"
-          >
+          <aside aria-label="Panneau latéral" className="min-h-0 border-l border-mist-200 bg-white">
             <SidePanel />
           </aside>
         </main>

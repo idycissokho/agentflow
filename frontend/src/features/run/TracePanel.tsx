@@ -18,9 +18,9 @@ export function TracePanel({ entries }: { entries?: readonly TraceEntry[] }) {
     <ol className="space-y-1" aria-label="Trace des appels d'outils">
       {trace.map((entry) => (
         <li key={entry.toolCallId}>
-          <details className="rounded-md border border-white/[0.08] bg-white/[0.04] text-xs">
+          <details className="rounded-md border border-mist-200 bg-mist-50 text-xs">
             <summary
-              className={`cursor-pointer px-2 py-1.5 ${entry.isError ? 'text-rose-300' : 'text-slate-100'}`}
+              className={`cursor-pointer px-2 py-1.5 ${entry.isError ? 'text-rose-700' : 'text-slate-900'}`}
             >
               <span aria-hidden="true" className="mr-1 font-bold">
                 {icon(entry)}
@@ -31,13 +31,13 @@ export function TracePanel({ entries }: { entries?: readonly TraceEntry[] }) {
                 <span className="float-right text-slate-500">{entry.durationMs} ms</span>
               ) : null}
             </summary>
-            <div className="space-y-1 border-t border-white/[0.05] p-2">
+            <div className="space-y-1 border-t border-mist-200 p-2">
               <p className="font-semibold">Arguments</p>
-              <pre className="max-h-40 overflow-auto rounded bg-white/[0.03] p-1">
+              <pre className="max-h-40 overflow-auto rounded bg-mist-50 p-1">
                 {json(entry.args)}
               </pre>
               <p className="font-semibold">Résultat</p>
-              <pre className="max-h-48 overflow-auto rounded bg-white/[0.03] p-1 whitespace-pre-wrap">
+              <pre className="max-h-48 overflow-auto rounded bg-mist-50 p-1 whitespace-pre-wrap">
                 {entry.result ?? 'en cours…'}
               </pre>
             </div>
