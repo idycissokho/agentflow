@@ -37,7 +37,10 @@ def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
         from langchain_ollama import ChatOllama
 
         return ChatOllama(
-            model=cfg.model, temperature=cfg.temperature, base_url=settings.ollama_base_url
+            model=cfg.model,
+            temperature=cfg.temperature,
+            base_url=settings.ollama_base_url,
+            num_predict=settings.llm_max_tokens,
         )
     key = settings.google_api_key if provider == "google" else settings.groq_api_key
     if key is None or not key.get_secret_value():
@@ -49,11 +52,19 @@ def create_chat_model(cfg: AgentConfig, settings: Settings) -> BaseChatModel:
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
-            model=cfg.model, temperature=cfg.temperature, google_api_key=key
+            model=cfg.model,
+            temperature=cfg.temperature,
+            google_api_key=key,
+            max_output_tokens=settings.llm_max_tokens,
         )
     from langchain_groq import ChatGroq
 
-    return ChatGroq(model_name=cfg.model, temperature=cfg.temperature, groq_api_key=key)
+    return ChatGroq(
+        model_name=cfg.model,
+        temperature=cfg.temperature,
+        groq_api_key=key,
+        max_tokens=settings.llm_max_tokens,
+    )
 
 
 def make_llm_factory(settings: Settings) -> LlmFactory:

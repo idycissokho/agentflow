@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     ollama_base_url: str = "http://localhost:11434"
+    llm_max_tokens: int = Field(default=4096, ge=256)
+    """Maximum tokens of one model answer (reasoning models think before answering)."""
 
     def secret_values(self) -> list[str]:
         """Return the raw secret values, used by the log filter to mask them."""

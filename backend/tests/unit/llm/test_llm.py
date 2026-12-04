@@ -48,6 +48,7 @@ def test_groq_model() -> None:
     )
 
     assert type(model).__name__ == "ChatGroq"
+    assert model.max_tokens == 4096  # type: ignore[attr-defined]
 
 
 def test_ollama_model_needs_no_key() -> None:
