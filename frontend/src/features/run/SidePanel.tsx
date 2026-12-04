@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { ConfigPanel } from '@/features/canvas/ConfigPanel'
 import { IssuesList } from '@/features/canvas/IssuesList'
 import { RunHistory } from '@/features/workflows/RunHistory'
+import { Icons } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useRunStore } from '@/store/runStore'
 
@@ -26,53 +27,48 @@ export function SidePanel() {
     else if (status === 'starting' && seen.status !== 'starting') setTab('run')
   }
 
-  const tabClass = (t: Tab) =>
-    `flex-1 border-b-2 px-3 py-2 text-sm font-medium ${
-      tab === t ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500'
-    }`
+  const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
+    { id: 'config', label: 'Configuration', icon: <Icons.sliders size={15} /> },
+    { id: 'run', label: 'Exécution', icon: <Icons.terminal size={15} /> },
+    { id: 'history', label: 'Historique', icon: <Icons.history size={15} /> },
+  ]
 
   return (
     <div className="flex h-full flex-col">
-      <div role="tablist" aria-label="Panneau latéral" className="flex border-b border-slate-200">
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === 'config'}
-          aria-controls="panel-config"
-          className={tabClass('config')}
-          onClick={() => {
-            setTab('config')
-          }}
+      <div className="p-3 pb-0">
+        <div
+          role="tablist"
+          aria-label="Panneau latéral"
+          className="flex gap-1 rounded-xl border border-white/[0.07] bg-ink-950/60 p-1"
         >
-          Configuration
-        </button>
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === 'run'}
-          aria-controls="panel-run"
-          className={tabClass('run')}
-          onClick={() => {
-            setTab('run')
-          }}
-        >
-          Exécution
-        </button>
-        <button
-          role="tab"
-          type="button"
-          aria-selected={tab === 'history'}
-          aria-controls="panel-history"
-          className={tabClass('history')}
-          onClick={() => {
-            setTab('history')
-          }}
-        >
-          Historique
-        </button>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              type="button"
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              onClick={() => {
+                setTab(t.id)
+              }}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium transition ${
+                tab === t.id
+                  ? 'bg-white/[0.08] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_6px_16px_-8px_rgba(0,0,0,0.8)]'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <span className={tab === t.id ? 'text-brand-400' : ''}>{t.icon}</span>
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
       {tab === 'history' ? (
-        <div id="panel-history" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div
+          id="panel-history"
+          role="tabpanel"
+          className="min-h-0 flex-1 animate-fade-up overflow-y-auto p-4"
+        >
           <RunHistory
             onOpen={() => {
               setTab('run')
@@ -80,19 +76,25 @@ export function SidePanel() {
           />
         </div>
       ) : tab === 'config' ? (
-        <div id="panel-config" role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div
+          id="panel-config"
+          role="tabpanel"
+          className="min-h-0 flex-1 animate-fade-up overflow-y-auto p-4"
+        >
           <IssuesList />
           <ConfigPanel />
         </div>
       ) : (
-        <div id="panel-run" role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div
+          id="panel-run"
+          role="tabpanel"
+          className="flex min-h-0 flex-1 animate-fade-up flex-col gap-4 p-4"
+        >
           <div className="min-h-0 flex-[3]">
             <ChatPanel />
           </div>
           <div className="min-h-0 flex-[2] overflow-y-auto">
-            <h2 className="mb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-              Trace
-            </h2>
+            <h2 className="af-title mb-2">Trace des outils</h2>
             <TracePanel />
           </div>
         </div>

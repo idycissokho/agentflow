@@ -62,7 +62,7 @@ describe('IssuesList', () => {
     )
 
     expect(useCanvasStore.getState().selectedNodeId).toBe('excel')
-    expect(setCenter).toHaveBeenCalledWith(352, 370, { zoom: 1.2, duration: 400 })
+    expect(setCenter).toHaveBeenCalledWith(302, 410, { zoom: 1.2, duration: 400 }) // excel at (190, 360) + card centre
   })
 
   it('centers on the source block of a faulty edge', async () => {

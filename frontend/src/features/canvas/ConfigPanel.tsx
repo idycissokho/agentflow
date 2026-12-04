@@ -1,4 +1,5 @@
 import { BLOCKS } from '@/lib/blocks'
+import { BlockIcon, Icons } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
 
@@ -12,7 +13,17 @@ export function ConfigPanel() {
 
   if (!node) {
     return (
-      <p className="text-sm text-slate-500">Sélectionnez un bloc du canevas pour le configurer.</p>
+      <div className="grid h-full place-items-center py-16 text-center">
+        <div className="max-w-[16rem] animate-fade-up">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-slate-400">
+            <Icons.sliders size={22} />
+          </div>
+          <p className="text-sm text-slate-300">
+            Sélectionnez un bloc du canevas pour le configurer.
+          </p>
+          <p className="mt-1 text-xs text-slate-500">Modèle, prompt, dossier racine, droits…</p>
+        </div>
+      </div>
     )
   }
 
@@ -33,14 +44,28 @@ export function ConfigPanel() {
   })()
 
   return (
-    <section aria-label={`Configuration du bloc ${info.label}`} className="space-y-4">
-      <header className="flex items-center gap-2">
-        <span aria-hidden="true">{info.icon}</span>
-        <h2 className="font-semibold">{info.label}</h2>
-        <code className="ml-auto text-xs text-slate-400">{node.id}</code>
+    <section aria-label={`Configuration du bloc ${info.label}`} className="space-y-5">
+      <header className="flex items-center gap-3">
+        <span
+          className="grid h-10 w-10 place-items-center rounded-xl"
+          style={{
+            color: info.accent,
+            background: `color-mix(in oklab, ${info.accent} 14%, transparent)`,
+            boxShadow: `0 0 0 1px color-mix(in oklab, ${info.accent} 35%, transparent), 0 8px 22px -8px ${info.accent}`,
+          }}
+        >
+          <BlockIcon type={node.type} size={19} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="font-semibold text-slate-100">{info.label}</h2>
+          <p className="text-xs text-slate-500">{info.description}</p>
+        </div>
+        <code className="ml-auto rounded-md border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+          {node.id}
+        </code>
       </header>
       {issues && issues.length > 0 ? (
-        <ul className="space-y-1 rounded-md bg-rose-50 p-2 text-xs text-rose-800">
+        <ul className="space-y-1 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-200">
           {issues.map((i) => (
             <li key={i.code}>
               <strong>{i.code}</strong> — {i.message}
@@ -62,8 +87,9 @@ export function ConfigPanel() {
         onClick={() => {
           removeNode(node.id)
         }}
-        className="text-sm text-rose-700 hover:underline"
+        className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-rose-300/80 transition hover:bg-rose-500/10 hover:text-rose-200"
       >
+        <Icons.trash size={15} />
         Supprimer ce bloc
       </button>
     </section>

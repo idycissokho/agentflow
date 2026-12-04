@@ -46,5 +46,4 @@ export function useLiveForm<T extends FieldValues>(
   return form
 }
 
-export const inputClass =
-  'w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none aria-[invalid=true]:border-rose-500'
+export const inputClass = 'af-input'

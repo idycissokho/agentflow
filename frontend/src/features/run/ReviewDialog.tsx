@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useDecide } from '@/api/queries'
+import { Icons } from '@/lib/icons'
 import { useRunStore, type PendingAction } from '@/store/runStore'
 
 interface Choice {
@@ -11,10 +12,10 @@ interface Choice {
 function CellsTable({ cells }: { cells: Record<string, unknown> }) {
   const entries = Object.entries(cells)
   return (
-    <div className="max-h-56 overflow-auto rounded border border-slate-200">
+    <div className="max-h-56 overflow-auto rounded-lg border border-white/[0.08] bg-ink-950/60">
       <table className="w-full text-xs">
         <caption className="sr-only">Cellules qui seront écrites</caption>
-        <thead className="sticky top-0 bg-slate-100">
+        <thead className="sticky top-0 bg-ink-800 text-slate-300">
           <tr>
             <th scope="col" className="px-2 py-1 text-left">
               Cellule
@@ -26,9 +27,9 @@ function CellsTable({ cells }: { cells: Record<string, unknown> }) {
         </thead>
         <tbody>
           {entries.map(([cell, value]) => (
-            <tr key={cell} className="border-t border-slate-100">
-              <td className="px-2 py-0.5 font-mono">{cell}</td>
-              <td className="px-2 py-0.5">
+            <tr key={cell} className="border-t border-white/[0.05]">
+              <td className="px-2 py-1 font-mono text-cyan-300">{cell}</td>
+              <td className="px-2 py-1 text-brand-300">
                 {value === null ? (
                   <em>(effacée)</em>
                 ) : typeof value === 'string' ? (
@@ -49,13 +50,13 @@ function ActionDetails({ action }: { action: PendingAction }) {
   const { cellules, ...others } = action.args
   return (
     <div className="space-y-2">
-      <p className="text-sm">{action.description}</p>
+      <p className="text-sm text-slate-300">{action.description}</p>
       {Object.keys(others).length > 0 ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
           {Object.entries(others).map(([key, value]) => (
             <div key={key} className="contents">
-              <dt className="font-semibold text-slate-600">{key}</dt>
-              <dd className="font-mono break-all">
+              <dt className="font-semibold text-slate-400">{key}</dt>
+              <dd className="font-mono break-all text-slate-200">
                 {typeof value === 'string' ? value : JSON.stringify(value)}
               </dd>
             </div>
@@ -108,38 +109,42 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+    <div className="fixed inset-0 z-50 flex animate-fade-up items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="review-title"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-xl"
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink-850 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(245,184,61,0.15)]"
       >
-        <header className="border-b border-slate-200 px-4 py-3">
-          <h2 id="review-title" className="font-semibold">
+        <header className="relative border-b border-white/[0.08] bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent px-5 py-4">
+          <h2 id="review-title" className="flex items-center gap-2 font-semibold text-slate-50">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-400/20 text-amber-300">
+              <Icons.shield size={14} />
+            </span>
             Validation requise — {pending.length} écriture(s)
           </h2>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-400">
             L'agent est en pause. Rien n'est écrit tant que vous n'avez pas approuvé.
           </p>
         </header>
-        <ol className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        <ol className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
           {pending.map((action, index) => {
             const choice = choices[action.tool_call_id] ?? { approve: true, comment: '' }
             const name = `decision-${action.tool_call_id}`
             return (
               <li
                 key={action.tool_call_id}
-                className="space-y-2 rounded-md border border-slate-200 p-3"
+                className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4"
               >
-                <p className="text-sm font-semibold">
+                <p className="text-sm font-semibold text-slate-100">
                   {index + 1}. <code>{action.tool}</code>
                 </p>
                 <ActionDetails action={action} />
                 <fieldset className="flex flex-wrap items-center gap-4 text-sm">
                   <legend className="sr-only">Décision pour {action.tool}</legend>
-                  <label className="flex items-center gap-1">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
                     <input
+                      className="accent-lime-400"
                       type="radio"
                       name={name}
                       checked={choice.approve}
@@ -149,8 +154,9 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
                     />
                     Approuver
                   </label>
-                  <label className="flex items-center gap-1">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-slate-300">
                     <input
+                      className="accent-lime-400"
                       type="radio"
                       name={name}
                       checked={!choice.approve}
@@ -168,7 +174,7 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
                       onChange={(e) => {
                         set(action.tool_call_id, { comment: e.target.value })
                       }}
-                      className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                      className="af-input flex-1 !py-1.5"
                     />
                   ) : null}
                 </fieldset>
@@ -176,9 +182,9 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
             )
           })}
         </ol>
-        <footer className="flex items-center justify-end gap-2 border-t border-slate-200 px-4 py-3">
+        <footer className="flex items-center justify-end gap-2 border-t border-white/[0.08] bg-ink-900/60 px-5 py-3.5">
           {decide.isError ? (
-            <p role="alert" className="mr-auto text-sm text-rose-700">
+            <p role="alert" className="mr-auto text-sm text-rose-300">
               {decide.error.message}
             </p>
           ) : null}
@@ -188,7 +194,7 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
               submit(false)
             }}
             disabled={decide.isPending}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+            className="af-btn hover:border-rose-400/40 hover:text-rose-200"
           >
             Tout refuser
           </button>
@@ -199,7 +205,7 @@ function ReviewForm({ runId, pending }: { runId: string; pending: PendingAction[
               submit()
             }}
             disabled={decide.isPending}
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="af-btn-primary"
           >
             {decide.isPending ? 'Envoi…' : 'Envoyer les décisions'}
           </button>

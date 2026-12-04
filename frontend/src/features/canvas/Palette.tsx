@@ -2,7 +2,13 @@ import { useReactFlow } from '@xyflow/react'
 import type { DragEvent } from 'react'
 
 import { BLOCK_ORDER, BLOCKS, DRAG_MIME, type BlockType } from '@/lib/blocks'
+import { BlockIcon } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
+
+const GROUPS: { title: string; types: BlockType[] }[] = [
+  { title: 'Flux', types: ['input', 'agent', 'output'] },
+  { title: 'Outils', types: ['excel_tool', 'fs_tool'] },
+]
 
 /** Blocks to drag onto the canvas (or click / Enter to add them near the center). */
 export function Palette() {
@@ -22,39 +28,71 @@ export function Palette() {
   }
 
   return (
-    <div className="space-y-2">
-      <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Blocs</h2>
-      <ul className="space-y-2">
-        {BLOCK_ORDER.map((type) => {
-          const info = BLOCKS[type]
-          return (
-            <li key={type}>
-              <button
-                type="button"
-                draggable
-                onDragStart={(e) => {
-                  onDragStart(e, type)
-                }}
-                onClick={() => {
-                  addAtCenter(type)
-                }}
-                aria-label={`Ajouter le bloc ${info.label}`}
-                className="flex w-full cursor-grab items-start gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-left shadow-sm hover:border-indigo-400 focus:ring-2 focus:ring-indigo-400 focus:outline-none active:cursor-grabbing"
-              >
-                <span aria-hidden="true">{info.icon}</span>
-                <span>
-                  <span className="block text-sm font-medium">{info.label}</span>
-                  <span className="block text-xs text-slate-500">{info.description}</span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <p className="pt-2 text-xs text-slate-500">
-        Glissez un bloc sur le canevas, puis reliez Entrée → Agent → Sortie et branchez les outils
-        sur la poignée <span className="font-semibold text-violet-600">tools</span> de l'agent.
-      </p>
+    <div className="flex h-full flex-col gap-5">
+      {GROUPS.map((group) => (
+        <section key={group.title} className="space-y-2">
+          <h2 className="af-title px-1">{group.title}</h2>
+          <ul className="space-y-2">
+            {group.types
+              .filter((type) => BLOCK_ORDER.includes(type))
+              .map((type, index) => {
+                const info = BLOCKS[type]
+                return (
+                  <li
+                    key={type}
+                    className="animate-fade-up"
+                    style={{ animationDelay: `${String(index * 60)}ms` }}
+                  >
+                    <button
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        onDragStart(e, type)
+                      }}
+                      onClick={() => {
+                        addAtCenter(type)
+                      }}
+                      aria-label={`Ajouter le bloc ${info.label}`}
+                      className="group relative flex w-full cursor-grab items-center gap-3 overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.05] active:cursor-grabbing"
+                    >
+                      <span
+                        className="pointer-events-none absolute -left-6 h-16 w-16 rounded-full opacity-0 blur-2xl transition group-hover:opacity-60"
+                        style={{ background: info.accent }}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg transition group-hover:scale-105"
+                        style={{
+                          color: info.accent,
+                          background: `color-mix(in oklab, ${info.accent} 13%, transparent)`,
+                          boxShadow: `0 0 0 1px color-mix(in oklab, ${info.accent} 30%, transparent)`,
+                        }}
+                      >
+                        <BlockIcon type={type} size={17} />
+                      </span>
+                      <span className="relative min-w-0">
+                        <span className="block text-[13px] font-medium text-slate-100">
+                          {info.label}
+                        </span>
+                        <span className="block truncate text-[11px] text-slate-500">
+                          {info.description}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+          </ul>
+        </section>
+      ))}
+      <div className="af-card mt-auto space-y-2 p-3 text-[11px] leading-relaxed text-slate-400">
+        <p className="font-medium text-slate-200">Comment ça marche</p>
+        <p>
+          Reliez <b className="text-slate-200">Entrée → Agent → Sortie</b>, puis branchez les outils
+          sur la poignée <b className="text-violet-300">outils</b> de l'agent. L'agent choisit seul
+          l'ordre des appels.
+        </p>
+      </div>
     </div>
   )
 }
