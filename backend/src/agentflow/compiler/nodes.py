@@ -26,6 +26,15 @@ SAFETY_PROMPT = (
     "d'exécuter l'écriture. Ne demande donc pas de confirmation dans ta réponse. Si une "
     "action est refusée, ne la répète pas et adapte ton plan."
 )
+METHOD_PROMPT = (
+    "Méthode de travail (économise les appels d'outils) : 1) analyse d'abord la question et "
+    "déduis le fichier, la feuille et les colonnes concernés ; 2) si tu ne les connais pas, "
+    "appelle une fois excel_lister_feuilles (noms et en-têtes de chaque feuille) ou fs_lister ; "
+    "3) ne lis QUE les feuilles et les plages nécessaires à la réponse (une question sur une "
+    "matière = une seule feuille) ; 4) ne parcours tout le classeur que si la demande l'exige "
+    "réellement (par exemple une moyenne sur toutes les matières) ; 5) ne relis jamais une plage "
+    "déjà lue dans la conversation."
+)
 REFUSAL_PREFIX = "Action refusée par l'utilisateur"
 _DESCRIBED_ARGS = ("fichier", "feuille", "nom", "dossier", "source", "destination")
 
@@ -60,7 +69,7 @@ def make_call_model(
     agent_node_id: str,
 ) -> Callable[..., Any]:
     """Build ``call_model``: system prompt first, iteration guard, one LLM call."""
-    system = SystemMessage(f"{system_prompt.strip()}\n\n{SAFETY_PROMPT}".strip())
+    system = SystemMessage(f"{system_prompt.strip()}\n\n{METHOD_PROMPT}\n\n{SAFETY_PROMPT}".strip())
 
     async def call_model(state: AgentState) -> Update:
         iterations = state.get("iterations", 0) + 1

@@ -15,7 +15,7 @@ from langgraph.types import Command
 from openpyxl import load_workbook
 
 from agentflow.compiler.compiler import CompiledAgent, compile_workflow
-from agentflow.compiler.nodes import REFUSAL_PREFIX, SAFETY_PROMPT
+from agentflow.compiler.nodes import METHOD_PROMPT, REFUSAL_PREFIX, SAFETY_PROMPT
 from agentflow.compiler.translator import EventTranslator
 from agentflow.domain.events import EventDraft
 from agentflow.domain.validation import WorkflowInvalidError
@@ -223,7 +223,7 @@ async def test_system_prompt_and_safety_rules_are_sent_first(h: Harness) -> None
 
     first = h.fake.calls[0]
     assert isinstance(first[0], SystemMessage)
-    assert first[0].content == f"Tu es un assistant.\n\n{SAFETY_PROMPT}"
+    assert first[0].content == f"Tu es un assistant.\n\n{METHOD_PROMPT}\n\n{SAFETY_PROMPT}"
     assert isinstance(first[1], HumanMessage)
 
 
