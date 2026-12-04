@@ -33,6 +33,24 @@ def _signal(kind: str, node_id: str, **extra: Any) -> None:
     get_stream_writer()({"kind": kind, "node_id": node_id, **extra})
 
 
+def _explain_empty(response: BaseMessage) -> BaseMessage:
+    """Replace a silent empty answer (no text, no tool call) by an explicit message."""
+    if not isinstance(response, AIMessage) or response.tool_calls or response.text.strip():
+        return response
+    reason = response.response_metadata.get("finish_reason")
+    detail = (
+        "la réponse a été coupée par la limite de longueur (LLM_MAX_TOKENS)"
+        if reason in ("length", "MAX_TOKENS")
+        else f"raison : {reason or 'inconnue'}"
+    )
+    return response.model_copy(
+        update={
+            "content": f"Le modèle n'a produit aucune réponse ({detail}). "
+            "Relancez la demande, ou augmentez la limite côté serveur."
+        }
+    )
+
+
 def make_call_model(
     llm: Runnable[LanguageModelInput, BaseMessage],
     system_prompt: str,
@@ -54,7 +72,7 @@ def make_call_model(
                     )
                 )
             else:
-                response = await llm.ainvoke([system, *state["messages"]])
+                response = _explain_empty(await llm.ainvoke([system, *state["messages"]]))
         finally:
             _signal("node_end", agent_node_id)
         return {"messages": [response], "iterations": iterations}

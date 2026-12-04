@@ -460,3 +460,22 @@ async def test_resume_survives_recompilation_with_sqlite(
 
     assert _cell(workspace, "F1") == "Moyenne"
     assert events[-2].payload["content"] == "Fait."
+
+
+async def test_empty_truncated_answer_is_explained(h: Harness) -> None:
+    truncated = AIMessage(content="", response_metadata={"finish_reason": "length"})
+    agent = h.compile([truncated])
+
+    events = await h.start(agent)
+
+    message = next(e for e in events if e.event == "message")
+    assert "coupée par la limite de longueur" in message.payload["content"]
+
+
+async def test_empty_answer_without_reason_is_explained(h: Harness) -> None:
+    agent = h.compile([AIMessage(content="")])
+
+    events = await h.start(agent)
+
+    message = next(e for e in events if e.event == "message")
+    assert "raison : inconnue" in message.payload["content"]
