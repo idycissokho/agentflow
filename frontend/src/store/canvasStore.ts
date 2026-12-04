@@ -35,6 +35,8 @@ export interface CanvasState {
   dirty: boolean
   /** Incremented on load/reset: remounts React Flow to restore the viewport. */
   revision: number
+  /** Set when a workflow without saved viewport is loaded: the canvas frames it once. */
+  fitRequested: boolean
 
   onNodesChange: (changes: NodeChangeset<AppNode>) => void
   onEdgesChange: (changes: EdgeChangeset<AppEdge>) => void
@@ -48,6 +50,7 @@ export interface CanvasState {
   load: (workflow: Workflow, version: number | null) => void
   reset: () => void
   markSaved: (version: number | null) => void
+  fitDone: () => void
   toWorkflow: () => Workflow
 }
 
@@ -69,6 +72,7 @@ const isCosmetic = (change: NodeChange<AppNode> | EdgeChange<AppEdge>) =>
 export const useCanvasStore = create<CanvasState>()((set, get) => ({
   ...blank(),
   revision: 0,
+  fitRequested: true,
 
   onNodesChange: (changes) => {
     const list = changes.toArray()
@@ -147,11 +151,16 @@ export const useCanvasStore = create<CanvasState>()((set, get) => ({
       selectedNodeId: null,
       dirty: false,
       revision: s.revision + 1,
+      fitRequested: viewport === null,
     }))
   },
 
   reset: () => {
-    set((s) => ({ ...blank(), revision: s.revision + 1 }))
+    set((s) => ({ ...blank(), revision: s.revision + 1, fitRequested: true }))
+  },
+
+  fitDone: () => {
+    set({ fitRequested: false })
   },
 
   markSaved: (version) => {
