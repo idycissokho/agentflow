@@ -324,6 +324,8 @@ Conventions :
 | POST | `/runs/{run_id}/decision` | `{"decisions":[{"tool_call_id":str,"approve":bool,"comment":str?}]}` | `202` | Approuver/refuser ; `409` si le run n'attend aucune décision |
 | GET | `/workflows/{id}/runs` | — | `200 [RunSummary]` | Historique |
 | GET | `/runs/{run_id}` | — | `200 RunDetail` (statut + événements) | Rejouer une exécution passée |
+| GET | `/workspace/workbooks?root=data` | — | `200 {"root","classeurs":[{"nom","taille","modifie"}]}` | Classeurs d'un dossier du bac à sable |
+| POST | `/workspace/workbooks?root=data&overwrite=false` | `multipart (file)` | `201 {"nom","taille","remplace"}` | Téléverser un `.xlsx` depuis son ordinateur ; `409` s'il existe, `413` trop gros, `422` invalide |
 
 `POST /runs` refuse (`422`) un workflow invalide en renvoyant les `issues`.
 Statuts d'un run : `pending → running → (awaiting_decision ⇄ running)* → completed | failed | cancelled`.

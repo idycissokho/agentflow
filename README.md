@@ -50,6 +50,8 @@ Le fournisseur d'un agent se choisit dans son bloc ; s'il est sur « Automatique
 1. **Importer** `examples/wf-notes.json` (ou glisser les blocs de la palette : Entrée → Agent → Sortie,
    puis Tool01/Tool02 sur la poignée violette **tools** de l'agent).
 2. Cliquer un bloc pour le configurer (modèle, prompt, dossier racine, droits, validation humaine).
+   Dans le bloc **Tool01 · Excel**, le bouton **Téléverser un classeur (.xlsx)** ajoute un fichier de votre
+   ordinateur au dossier de l'outil ; l'agent reçoit la liste des classeurs disponibles.
 3. **Valider** : les erreurs s'affichent sur chaque bloc et dans une liste cliquable.
 4. Onglet **Exécution** : écrire la demande. Les blocs s'allument, la trace montre chaque appel ;
    avant chaque écriture, une fenêtre demande d'**approuver ou refuser**.
