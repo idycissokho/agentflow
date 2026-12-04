@@ -87,7 +87,7 @@ export function defaultData<T extends BlockType>(type: T): BlockData[T] {
       model: '',
       temperature: 0,
       system_prompt: '',
-      max_iterations: 10,
+      max_iterations: 50,
       memory: true,
     },
     excel_tool: { root: 'data', allow_read: true, allow_write: false, human_review: true },

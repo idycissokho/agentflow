@@ -57,7 +57,7 @@ class AgentConfig(_Config):
     model: str = ""
     temperature: float = Field(default=0, ge=0, le=2)
     system_prompt: str = ""
-    max_iterations: int = Field(default=10, ge=1, le=50)
+    max_iterations: int = Field(default=50, ge=1, le=50)
     memory: bool = True
 
     def resolved_provider(self, default: Provider) -> Provider:

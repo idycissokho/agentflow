@@ -43,7 +43,7 @@ describe('canvas store', () => {
     store().removeNode('fs')
 
     const agent = store().nodes.find((n) => n.id === 'agent')!
-    expect(agent.data).toMatchObject({ model: 'gemini-2.5-flash', max_iterations: 30 })
+    expect(agent.data).toMatchObject({ model: 'gemini-2.5-flash', max_iterations: 50 })
     expect(store().nodes.map((n) => n.id)).not.toContain('fs')
     expect(store().edges.some((e) => e.source === 'fs')).toBe(false)
     expect(store().selectedNodeId).toBeNull()

@@ -36,7 +36,7 @@ describe('workflow JSON', () => {
         model: '',
         temperature: 0,
         system_prompt: '',
-        max_iterations: 10,
+        max_iterations: 50,
         memory: true,
       },
     })
