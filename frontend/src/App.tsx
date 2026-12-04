@@ -40,7 +40,7 @@ function ApiStatus() {
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-leaf-500' : 'bg-rose-500'}`} />
-      {label}
+      <span className="sr-only xl:not-sr-only">{label}</span>
     </span>
   )
 }
@@ -49,10 +49,10 @@ export default function App() {
   return (
     <ReactFlowProvider>
       <div className="flex h-screen flex-col bg-mist-50 text-slate-800">
-        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-mist-200 bg-white px-4">
+        <header className="flex h-14 shrink-0 flex-nowrap items-center gap-2 border-b border-mist-200 bg-white px-3 xl:gap-4 xl:px-4">
           <div className="flex items-center gap-2.5">
             <Logo size={28} />
-            <span className="text-[15px] font-semibold tracking-tight text-slate-900">
+            <span className="hidden text-[15px] font-semibold tracking-tight text-slate-900 lg:inline">
               AgentFlow
             </span>
           </div>
@@ -64,7 +64,7 @@ export default function App() {
           <span className="h-6 w-px bg-mist-200" aria-hidden="true" />
           <RunButton />
         </header>
-        <main className="grid min-h-0 flex-1 grid-cols-[15rem_1fr_25rem]">
+        <main className="grid min-h-0 flex-1 grid-cols-[12.5rem_1fr_21rem] xl:grid-cols-[15rem_1fr_25rem]">
           <aside
             aria-label="Palette de blocs"
             className="overflow-y-auto border-r border-mist-200 bg-white p-3"

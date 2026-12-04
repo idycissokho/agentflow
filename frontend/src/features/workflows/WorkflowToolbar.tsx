@@ -106,7 +106,7 @@ export function WorkflowToolbar() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-nowrap items-center gap-1.5 xl:gap-2">
       <div className="flex items-center gap-2 rounded-xl border border-mist-200 bg-mist-50 py-1 pr-2 pl-3">
         <label className="sr-only" htmlFor="workflow-name">
           Nom du workflow
@@ -117,7 +117,7 @@ export function WorkflowToolbar() {
           onChange={(e) => {
             setName(e.target.value)
           }}
-          className="w-52 bg-transparent text-sm font-medium text-slate-900 focus:outline-none"
+          className="w-24 bg-transparent text-sm font-medium text-slate-900 focus:outline-none lg:w-36 2xl:w-52"
         />
         <span
           aria-live="polite"
@@ -139,7 +139,7 @@ export function WorkflowToolbar() {
         id="workflow-open"
         value=""
         onChange={(e) => void open(e.target.value)}
-        className="af-btn w-36 cursor-pointer appearance-none truncate bg-white pr-3"
+        className="af-btn w-24 cursor-pointer appearance-none truncate bg-white pr-3 xl:w-36"
       >
         <option value="">Ouvrir…</option>
         {(workflows.data ?? []).map((w) => (
@@ -149,6 +149,7 @@ export function WorkflowToolbar() {
         ))}
       </select>
       <button
+        title="Nouveau workflow"
         type="button"
         className="af-btn"
         onClick={() => {
@@ -160,39 +161,50 @@ export function WorkflowToolbar() {
         }}
       >
         <Icons.plus size={15} />
-        Nouveau
+        <span className="sr-only 2xl:not-sr-only">Nouveau</span>
       </button>
       <div className="flex items-center rounded-lg border border-mist-300 bg-mist-50">
         <button
+          title="Importer un workflow (.json)"
           type="button"
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-700 transition hover:text-slate-900"
           onClick={() => fileInput.current?.click()}
         >
           <Icons.upload size={15} />
-          Importer
+          <span className="sr-only 2xl:not-sr-only">Importer</span>
         </button>
         <span className="h-4 w-px bg-mist-100" aria-hidden="true" />
         <button
+          title="Exporter le workflow (.json)"
           type="button"
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm text-slate-700 transition hover:text-slate-900"
           onClick={onExport}
         >
           <Icons.download size={15} />
-          Exporter
+          <span className="sr-only 2xl:not-sr-only">Exporter</span>
         </button>
       </div>
       <button
+        title="Vérifier le workflow"
         type="button"
         className="af-btn"
         onClick={() => void onValidate()}
         disabled={validating}
       >
         <Icons.shield size={15} className="text-leaf-600" />
-        {validating ? 'Validation…' : 'Valider'}
+        <span className="sr-only 2xl:not-sr-only">{validating ? 'Validation…' : 'Valider'}</span>
       </button>
-      <button type="button" className="af-btn" onClick={() => void onSave()} disabled={saving}>
+      <button
+        title="Enregistrer le workflow"
+        type="button"
+        className="af-btn"
+        onClick={() => void onSave()}
+        disabled={saving}
+      >
         <Icons.save size={15} />
-        {saving ? 'Enregistrement…' : 'Enregistrer'}
+        <span className="sr-only 2xl:not-sr-only">
+          {saving ? 'Enregistrement…' : 'Enregistrer'}
+        </span>
       </button>
       <input
         ref={fileInput}
