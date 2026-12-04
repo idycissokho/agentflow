@@ -20,6 +20,10 @@ import { useCanvasStore } from '@/store/canvasStore'
 import { useIssuesStore } from '@/store/issuesStore'
 import { useRunStore } from '@/store/runStore'
 
+import { RunTimeline } from '@/features/run/RunTimeline'
+
+import { edgeTypes } from './edgeTypes'
+import { edgeFlow } from './flows'
 import { nodeTypes } from './nodes/nodeTypes'
 
 function isBlockType(value: string): value is BlockType {
@@ -61,26 +65,17 @@ export function Canvas() {
   }, [initialized, fitRequested, s.revision, fitView, fitDone])
 
   const issues = useIssuesStore((st) => st.issues)
-  const nodeStatus = useRunStore((st) => st.nodeStatus)
+  const run = useRunStore(
+    useShallow((st) => ({ status: st.status, nodeStatus: st.nodeStatus, steps: st.steps })),
+  )
   const edges = useMemo(() => {
     const faulty = new Set(issues.map((i) => i.edge_id).filter(Boolean))
-    const accentOf = (id: string) => {
-      const type = s.nodes.find((n) => n.id === id)?.type
-      return type ? BLOCKS[type].accent : '#1fa155'
-    }
-    return s.edges.map((e) => {
-      if (faulty.has(e.id)) {
-        return { ...e, animated: true, style: { stroke: '#e11d48', strokeWidth: 2.2 } }
-      }
-      // Light the link between the agent and the block that is working right now.
-      const live = nodeStatus[e.source] === 'running' || nodeStatus[e.target] === 'running'
-      const done = nodeStatus[e.source] === 'done' && nodeStatus[e.target] === 'done'
-      if (live) {
-        return { ...e, animated: true, style: { stroke: accentOf(e.source), strokeWidth: 2.2 } }
-      }
-      return done ? { ...e, style: { stroke: '#1fa155', strokeWidth: 1.8 } } : e
-    })
-  }, [issues, nodeStatus, s.edges, s.nodes])
+    return s.edges.map((e) => ({
+      ...e,
+      type: 'flow',
+      data: faulty.has(e.id) ? { flow: null, state: 'error' } : edgeFlow(e, s.nodes, run),
+    }))
+  }, [issues, run, s.edges, s.nodes])
 
   const checkConnection: IsValidConnection<Edge> = useCallback((connection) => {
     const { nodes, edges } = useCanvasStore.getState()
@@ -109,6 +104,7 @@ export function Canvas() {
         nodes={s.nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={s.onNodesChange}
         onEdgesChange={s.onEdgesChange}
         onConnect={s.onConnect}
@@ -126,7 +122,7 @@ export function Canvas() {
         fitView={s.viewport === null}
         fitViewOptions={{ padding: '48px', maxZoom: 1.05 }}
         deleteKeyCode={['Backspace', 'Delete']}
-        defaultEdgeOptions={{ type: 'smoothstep' }}
+        defaultEdgeOptions={{ type: 'flow' }}
         aria-label="Canevas du workflow"
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="#c9d5cd" />
@@ -141,6 +137,7 @@ export function Canvas() {
         />
       </ReactFlow>
       {s.nodes.length === 0 ? <EmptyState /> : null}
+      <RunTimeline />
     </div>
   )
 }
