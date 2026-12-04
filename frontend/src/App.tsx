@@ -6,6 +6,7 @@ import { keys, useHealth } from '@/api/queries'
 import { Canvas } from '@/features/canvas/Canvas'
 import { Palette } from '@/features/canvas/Palette'
 import { ReviewDialog } from '@/features/run/ReviewDialog'
+import { RunButton } from '@/features/run/RunButton'
 import { SidePanel } from '@/features/run/SidePanel'
 import { useRunEvents } from '@/features/run/useRunEvents'
 import { WorkflowToolbar } from '@/features/workflows/WorkflowToolbar'
@@ -60,6 +61,8 @@ export default function App() {
           <div className="ml-auto min-w-0">
             <WorkflowToolbar />
           </div>
+          <span className="h-6 w-px bg-mist-200" aria-hidden="true" />
+          <RunButton />
         </header>
         <main className="grid min-h-0 flex-1 grid-cols-[15rem_1fr_25rem]">
           <aside

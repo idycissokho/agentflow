@@ -190,12 +190,7 @@ export function WorkflowToolbar() {
         <Icons.shield size={15} className="text-leaf-600" />
         {validating ? 'Validation…' : 'Valider'}
       </button>
-      <button
-        type="button"
-        className="af-btn-primary"
-        onClick={() => void onSave()}
-        disabled={saving}
-      >
+      <button type="button" className="af-btn" onClick={() => void onSave()} disabled={saving}>
         <Icons.save size={15} />
         {saving ? 'Enregistrement…' : 'Enregistrer'}
       </button>
@@ -211,7 +206,7 @@ export function WorkflowToolbar() {
         ? createPortal(
             <div
               role={notice.kind === 'error' ? 'alert' : 'status'}
-              className={`af-card fixed right-[27.5rem] bottom-6 z-40 flex max-w-sm animate-fade-up items-start gap-2.5 bg-white px-3.5 py-3 text-sm ${
+              className={`af-card fixed top-[4.25rem] right-[26.5rem] z-40 flex max-w-sm animate-fade-up items-start gap-2.5 bg-white px-3.5 py-3 text-sm ${
                 notice.kind === 'error' ? 'text-rose-700' : 'text-slate-800'
               }`}
             >

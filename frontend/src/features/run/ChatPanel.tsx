@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type SyntheticEvent } from 'react'
 
-import { ApiError } from '@/api/client'
-import { useStartRun } from '@/api/queries'
-import { useSaveCurrent } from '@/features/workflows/useSaveCurrent'
 import { Icons } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
-import { useIssuesStore } from '@/store/issuesStore'
 import { useRunStore, type RunStatus } from '@/store/runStore'
+import { useUiStore } from '@/store/uiStore'
 
 import { Markdown } from './Markdown'
+import { useSendMessage } from './useSendMessage'
 
 function Avatar({ role }: { role: 'user' | 'agent' | 'system' }) {
   if (role === 'user') {
@@ -39,61 +37,35 @@ const STATUS_TEXT: Partial<Record<RunStatus, string>> = {
   cancelled: 'Exécution annulée.',
 }
 
-const BUSY: readonly RunStatus[] = ['starting', 'running', 'awaiting_decision']
-
 /** Chat with the agent (F6): sends the message, then shows the answers streamed by SSE. */
 export function ChatPanel() {
   const messages = useRunStore((s) => s.messages)
   const status = useRunStore((s) => s.status)
-  const threadId = useRunStore((s) => s.threadId)
-  const { begin, attach, fail, newConversation } = useRunStore.getState()
+  const newConversation = useRunStore((s) => s.newConversation)
   const welcome = useCanvasStore(
     (s) =>
       s.nodes.find((n) => n.type === 'input')?.data as { welcome_message?: string } | undefined,
   )?.welcome_message
-  const memory = useCanvasStore(
-    (s) => s.nodes.find((n) => n.type === 'agent')?.data as { memory?: boolean } | undefined,
-  )?.memory
-  const setIssues = useIssuesStore((s) => s.setIssues)
-  const { save } = useSaveCurrent()
-  const startRun = useStartRun()
-  const [draft, setDraft] = useState('')
+  const draft = useUiStore((s) => s.draft)
+  const setDraft = useUiStore((s) => s.setDraft)
+  const focusTick = useUiStore((s) => s.runPanelTick)
+  const { send: sendMessage, busy } = useSendMessage()
   const bottom = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: 'end' })
   }, [messages.length])
 
-  const busy = BUSY.includes(status)
+  useEffect(() => {
+    if (focusTick > 0) input.current?.focus()
+  }, [focusTick])
 
   const send = async () => {
     const message = draft.trim()
     if (!message || busy) return
     setDraft('')
-    begin(message)
-    const { dirty, version, workflowId } = useCanvasStore.getState()
-    if (dirty || version === null) {
-      const saved = await save()
-      if (!saved.ok) {
-        fail(saved.message ?? 'Enregistrement annulé.')
-        return
-      }
-    }
-    try {
-      const run = await startRun.mutateAsync({
-        workflowId,
-        message,
-        threadId: memory === false ? null : threadId,
-      })
-      attach(run.run_id, run.thread_id)
-    } catch (e) {
-      if (e instanceof ApiError && e.issues.length > 0) {
-        setIssues(e.issues)
-        fail('Workflow invalide : corrigez les blocs signalés sur le canevas.')
-      } else {
-        fail(e instanceof Error ? e.message : String(e))
-      }
-    }
+    await sendMessage(message)
   }
 
   const onSubmit = (event: SyntheticEvent) => {
@@ -185,6 +157,7 @@ export function ChatPanel() {
           Message pour l'agent
         </label>
         <textarea
+          ref={input}
           id="chat-input"
           value={draft}
           onChange={(e) => {

@@ -15,6 +15,7 @@ beforeEach(() => {
 
 // jsdom does not implement scrolling.
 Element.prototype.scrollIntoView = vi.fn()
+Element.prototype.scrollTo = vi.fn()
 
 afterEach(() => {
   cleanup()

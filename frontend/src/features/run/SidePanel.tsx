@@ -6,6 +6,7 @@ import { RunHistory } from '@/features/workflows/RunHistory'
 import { Icons } from '@/lib/icons'
 import { useCanvasStore } from '@/store/canvasStore'
 import { useRunStore } from '@/store/runStore'
+import { useUiStore } from '@/store/uiStore'
 
 import { ChatPanel } from './ChatPanel'
 import { TracePanel } from './TracePanel'
@@ -17,13 +18,15 @@ export function SidePanel() {
   const [tab, setTab] = useState<Tab>('config')
   const selected = useCanvasStore((s) => s.selectedNodeId)
   const status = useRunStore((s) => s.status)
+  const runPanelTick = useUiStore((s) => s.runPanelTick)
 
-  // Adjust the tab while rendering when the selection or the run status changes
-  // (https://react.dev/learn/you-might-not-need-an-effect).
-  const [seen, setSeen] = useState({ selected, status })
-  if (seen.selected !== selected || seen.status !== status) {
-    setSeen({ selected, status })
-    if (selected && selected !== seen.selected) setTab('config')
+  // Adjust the tab while rendering when the selection, the run status or the Run button
+  // changes (https://react.dev/learn/you-might-not-need-an-effect).
+  const [seen, setSeen] = useState({ selected, status, runPanelTick })
+  if (seen.selected !== selected || seen.status !== status || seen.runPanelTick !== runPanelTick) {
+    setSeen({ selected, status, runPanelTick })
+    if (runPanelTick !== seen.runPanelTick) setTab('run')
+    else if (selected && selected !== seen.selected) setTab('config')
     else if (status === 'starting' && seen.status !== 'starting') setTab('run')
   }
 
