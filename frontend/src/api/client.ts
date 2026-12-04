@@ -16,6 +16,8 @@ export type RunDetail = Schemas['RunDetail']
 export type RunEvent = Schemas['RunEvent']
 export type Decision = Schemas['Decision']
 export type ServerConfig = Schemas['ServerConfig']
+export type WorkbookList = Schemas['WorkbookList']
+export type UploadedWorkbook = Schemas['UploadedWorkbook']
 
 export interface ProblemDetails {
   type: string
@@ -65,6 +67,16 @@ async function toApiError(response: Response): Promise<ApiError> {
   })
 }
 
+function unreachable(): ApiError {
+  return new ApiError({
+    type: 'about:blank',
+    title: 'Serveur injoignable',
+    status: 0,
+    detail: "Impossible de joindre l'API AgentFlow. Le serveur est-il démarré ?",
+    errors: [],
+  })
+}
+
 interface RequestOptions {
   body?: unknown
   headers?: Record<string, string>
@@ -92,13 +104,7 @@ async function request<T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
   } catch {
-    throw new ApiError({
-      type: 'about:blank',
-      title: 'Serveur injoignable',
-      status: 0,
-      detail: "Impossible de joindre l'API AgentFlow. Le serveur est-il démarré ?",
-      errors: [],
-    })
+    throw unreachable()
   }
   if (!response.ok) throw await toApiError(response)
   const text = await response.text()
@@ -158,6 +164,26 @@ export const api = {
   },
   async getRun(runId: string): Promise<RunDetail> {
     return (await request<RunDetail>('GET', `/runs/${enc(runId)}`)).data
+  },
+  async listWorkbooks(root: string): Promise<WorkbookList> {
+    return (await request<WorkbookList>('GET', `/workspace/workbooks?root=${enc(root)}`)).data
+  },
+  /** Upload a workbook from the user's computer (multipart, not JSON). */
+  async uploadWorkbook(root: string, file: File, overwrite: boolean): Promise<UploadedWorkbook> {
+    const form = new FormData()
+    form.append('file', file)
+    const query = `root=${enc(root)}&overwrite=${String(overwrite)}`
+    let response: Response
+    try {
+      response = await fetch(`${API_BASE}/workspace/workbooks?${query}`, {
+        method: 'POST',
+        body: form,
+      })
+    } catch {
+      throw unreachable()
+    }
+    if (!response.ok) throw await toApiError(response)
+    return (await response.json()) as UploadedWorkbook
   },
   eventsUrl(runId: string): string {
     return `${API_BASE}/runs/${enc(runId)}/events`

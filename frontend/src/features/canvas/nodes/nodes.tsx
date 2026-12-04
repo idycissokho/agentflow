@@ -9,7 +9,7 @@ import {
   type InputFlowNode,
   type OutputFlowNode,
 } from '@/lib/blocks'
-import { useServerConfig } from '@/api/queries'
+import { useServerConfig, useWorkbooks } from '@/api/queries'
 import { useRunStore } from '@/store/runStore'
 import { useNodeDecorations } from '@/store/selectors'
 
@@ -122,6 +122,7 @@ export function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
 
 export function ExcelToolNode({ id, data, selected }: NodeProps<ExcelFlowNode>) {
   const deco = useNodeDecorations(id)
+  const books = useWorkbooks(data.root).data?.classeurs ?? []
   return (
     <BaseNode
       type="excel_tool"
@@ -139,6 +140,15 @@ export function ExcelToolNode({ id, data, selected }: NodeProps<ExcelFlowNode>) 
     >
       <NodeRow label="Dossier">
         <code className="font-mono">{data.root}</code>
+      </NodeRow>
+      <NodeRow label="Classeurs">
+        <span title={books.map((b) => b.nom).join('\n')}>
+          {books.length === 0
+            ? 'aucun'
+            : books.length === 1
+              ? books[0]?.nom
+              : `${books[0]?.nom ?? ''} +${String(books.length - 1)}`}
+        </span>
       </NodeRow>
       <div className="flex flex-wrap gap-1 pt-1">
         <Flag on={data.allow_read} label="lecture" />

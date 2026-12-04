@@ -6,6 +6,7 @@ import { api, type Decision, type Workflow } from './client'
 export const keys = {
   health: ['health'] as const,
   config: ['config'] as const,
+  workbooks: (root: string) => ['workbooks', root] as const,
   workflows: ['workflows'] as const,
   workflow: (id: string) => ['workflows', id] as const,
   runs: (workflowId: string) => ['workflows', workflowId, 'runs'] as const,
@@ -19,6 +20,27 @@ export function useHealth() {
 /** Server defaults (LLM_PROVIDER, LLM_MODEL) shown on an agent block left on "automatic". */
 export function useServerConfig() {
   return useQuery({ queryKey: keys.config, queryFn: () => api.serverConfig(), staleTime: 60_000 })
+}
+
+/** Workbooks (.xlsx) of a folder of the workspace (Excel block). */
+export function useWorkbooks(root: string) {
+  return useQuery({
+    queryKey: keys.workbooks(root),
+    queryFn: () => api.listWorkbooks(root),
+    enabled: root.trim() !== '',
+    retry: false,
+  })
+}
+
+export function useUploadWorkbook() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (args: { root: string; file: File; overwrite: boolean }) =>
+      api.uploadWorkbook(args.root, args.file, args.overwrite),
+    onSuccess: (_saved, args) => {
+      void client.invalidateQueries({ queryKey: keys.workbooks(args.root) })
+    },
+  })
 }
 
 export function useWorkflows() {

@@ -20,6 +20,7 @@ import { useServerConfig } from '@/api/queries'
 import { useCanvasStore } from '@/store/canvasStore'
 
 import { Checkbox, Field } from './fields'
+import { WorkbookUploader } from './WorkbookUploader'
 import { inputClass, useLiveForm } from './formKit'
 
 function useUpdate(nodeId: string) {
@@ -245,7 +246,7 @@ export function ExcelForm({ nodeId, data }: { nodeId: string; data: ExcelData })
       <Field
         label="Dossier racine"
         error={errors.root?.message}
-        hint="Relatif au dossier de travail du serveur (ex. data)."
+        hint="Dossier du serveur où l'agent lit et écrit (ex. data). Vos classeurs téléversés y sont rangés."
       >
         {(id, d) => (
           <input
@@ -257,6 +258,7 @@ export function ExcelForm({ nodeId, data }: { nodeId: string; data: ExcelData })
           />
         )}
       </Field>
+      <WorkbookUploader root={data.root} />
       <Checkbox label="Autoriser la lecture" {...register('allow_read')} />
       <Checkbox
         label="Autoriser l'écriture"

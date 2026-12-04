@@ -196,6 +196,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspace/workbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Workbooks
+         * @description List the .xlsx workbooks of a folder of the workspace.
+         */
+        get: operations["list_workbooks_workspace_workbooks_get"];
+        put?: never;
+        /**
+         * Upload Workbook
+         * @description Upload a workbook from the user's computer (``409`` if it exists, unless overwrite).
+         */
+        post: operations["upload_workbook_workspace_workbooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -227,7 +251,7 @@ export interface components {
             system_prompt: string;
             /**
              * Max Iterations
-             * @default 10
+             * @default 50
              */
             max_iterations: number;
             /**
@@ -250,6 +274,14 @@ export interface components {
              */
             type: "agent";
             data?: components["schemas"]["AgentConfig"];
+        };
+        /** Body_upload_workbook_workspace_workbooks_post */
+        Body_upload_workbook_workspace_workbooks_post: {
+            /**
+             * File
+             * @description Classeur .xlsx
+             */
+            file: string;
         };
         /**
          * Decision
@@ -594,6 +626,18 @@ export interface components {
             /** Models */
             models: components["schemas"]["ModelInfo"][];
         };
+        /**
+         * UploadedWorkbook
+         * @description Response of ``POST /workspace/workbooks``.
+         */
+        UploadedWorkbook: {
+            /** Nom */
+            nom: string;
+            /** Taille */
+            taille: number;
+            /** Remplace */
+            remplace: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -657,6 +701,28 @@ export interface components {
              * @default 1
              */
             zoom: number;
+        };
+        /**
+         * Workbook
+         * @description A workbook of the workspace.
+         */
+        Workbook: {
+            /** Nom */
+            nom: string;
+            /** Taille */
+            taille: number;
+            /** Modifie */
+            modifie: string;
+        };
+        /**
+         * WorkbookList
+         * @description Response of ``GET /workspace/workbooks``.
+         */
+        WorkbookList: {
+            /** Root */
+            root: string;
+            /** Classeurs */
+            classeurs: components["schemas"]["Workbook"][];
         };
         /**
          * Workflow
@@ -1064,6 +1130,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workbooks_workspace_workbooks_get: {
+        parameters: {
+            query?: {
+                /** @description Dossier relatif au dossier de travail (ex. data) */
+                root?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbookList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_workbook_workspace_workbooks_post: {
+        parameters: {
+            query?: {
+                /** @description Dossier relatif au dossier de travail (ex. data) */
+                root?: string;
+                overwrite?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_workbook_workspace_workbooks_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadedWorkbook"];
                 };
             };
             /** @description Validation Error */
