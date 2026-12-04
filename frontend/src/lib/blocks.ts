@@ -33,7 +33,8 @@ export interface BlockData {
 export interface BlockInfo {
   label: string
   description: string
-  icon: string
+  /** Accent colour of the block (node glow, icon tile, palette). */
+  accent: string
   idPrefix: string
   isTool: boolean
 }
@@ -42,35 +43,35 @@ export const BLOCKS: Record<BlockType, BlockInfo> = {
   input: {
     label: 'Entrée',
     description: "Message de l'utilisateur",
-    icon: '💬',
+    accent: '#34d399',
     idPrefix: 'in',
     isTool: false,
   },
   agent: {
     label: 'Agent',
     description: 'Modèle, prompt, limites',
-    icon: '🤖',
+    accent: '#a6e33c',
     idPrefix: 'agent',
     isTool: false,
   },
   excel_tool: {
     label: 'Tool01 · Excel',
     description: 'Lire et écrire des classeurs',
-    icon: '📊',
+    accent: '#22c55e',
     idPrefix: 'excel',
     isTool: true,
   },
   fs_tool: {
     label: 'Tool02 · Fichiers',
     description: 'Lister, lire, ranger des fichiers',
-    icon: '📁',
+    accent: '#f5b83d',
     idPrefix: 'fs',
     isTool: true,
   },
   output: {
     label: 'Sortie',
     description: "Réponse finale de l'agent",
-    icon: '📤',
+    accent: '#22d3ee',
     idPrefix: 'out',
     isTool: false,
   },

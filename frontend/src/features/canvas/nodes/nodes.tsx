@@ -11,11 +11,7 @@ import {
 } from '@/lib/blocks'
 import { useNodeDecorations } from '@/store/selectors'
 
-import { BaseNode } from './BaseNode'
-
-const handleClass = '!h-3 !w-3 !border-2 !border-white !bg-slate-500'
-
-const yesNo = (value: boolean | undefined) => (value ? 'oui' : 'non')
+import { BaseNode, Flag, NodeRow } from './BaseNode'
 
 export function InputNode({ id, data, selected }: NodeProps<InputFlowNode>) {
   const deco = useNodeDecorations(id)
@@ -30,12 +26,14 @@ export function InputNode({ id, data, selected }: NodeProps<InputFlowNode>) {
           type="source"
           id={HANDLES.out}
           position={Position.Right}
-          className={handleClass}
+          style={{ background: '#34d399' }}
           aria-label="Sortie de l'entrée"
         />
       }
     >
-      <p className="truncate">{data.welcome_message || 'Message utilisateur'}</p>
+      <p className="line-clamp-2 italic text-slate-400">
+        « {data.welcome_message || 'Message de l’utilisateur'} »
+      </p>
     </BaseNode>
   )
 }
@@ -54,33 +52,46 @@ export function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
             type="target"
             id={HANDLES.agentIn}
             position={Position.Left}
-            className={handleClass}
+            style={{ background: '#a6e33c' }}
             aria-label="Entrée de l'agent"
           />
           <Handle
             type="source"
             id={HANDLES.agentOut}
             position={Position.Right}
-            className={handleClass}
+            style={{ background: '#a6e33c' }}
             aria-label="Sortie de l'agent"
           />
           <Handle
             type="target"
             id={HANDLES.agentTools}
             position={Position.Bottom}
-            className="!h-3 !w-10 !rounded-sm !border-2 !border-white !bg-violet-500"
+            className="af-handle-tools"
             aria-label="Poignée tools de l'agent"
           />
         </>
       }
     >
-      <p className="truncate font-medium text-slate-800">
-        {data.model || <span className="text-rose-600">Aucun modèle</span>}
+      <NodeRow label="Modèle">
+        {data.model ? (
+          <code className="font-mono text-slate-200">{data.model}</code>
+        ) : (
+          <span className="text-rose-400">aucun modèle</span>
+        )}
+      </NodeRow>
+      <NodeRow label="Fournisseur">{data.provider ?? 'automatique'}</NodeRow>
+      <div className="flex flex-wrap gap-1 pt-1">
+        <span className="af-chip border-white/10 bg-white/[0.03] text-slate-400">
+          T° {data.temperature}
+        </span>
+        <span className="af-chip border-white/10 bg-white/[0.03] text-slate-400">
+          {data.max_iterations} itér.
+        </span>
+        <Flag on={data.memory} label="mémoire" />
+      </div>
+      <p className="pt-1.5 text-center text-[9px] font-semibold tracking-[0.25em] text-violet-300/80 uppercase">
+        outils
       </p>
-      <p>
-        T° {data.temperature} · {data.max_iterations} itérations max · mémoire {yesNo(data.memory)}
-      </p>
-      <p className="pt-1 text-center text-[10px] tracking-wide text-violet-600 uppercase">tools</p>
     </BaseNode>
   )
 }
@@ -98,18 +109,19 @@ export function ExcelToolNode({ id, data, selected }: NodeProps<ExcelFlowNode>) 
           type="source"
           id={HANDLES.out}
           position={Position.Top}
-          className={handleClass}
+          style={{ background: '#22c55e' }}
           aria-label="Sortie de l'outil Excel"
         />
       }
     >
-      <p>
-        Dossier : <code>{data.root}</code>
-      </p>
-      <p>
-        Lecture {yesNo(data.allow_read)} · écriture {yesNo(data.allow_write)}
-      </p>
-      <p>Validation humaine : {yesNo(data.human_review)}</p>
+      <NodeRow label="Dossier">
+        <code className="font-mono">{data.root}</code>
+      </NodeRow>
+      <div className="flex flex-wrap gap-1 pt-1">
+        <Flag on={data.allow_read} label="lecture" />
+        <Flag on={data.allow_write} label="écriture" />
+        <Flag on={data.human_review} label="validation" />
+      </div>
     </BaseNode>
   )
 }
@@ -127,19 +139,20 @@ export function FsToolNode({ id, data, selected }: NodeProps<FsFlowNode>) {
           type="source"
           id={HANDLES.out}
           position={Position.Top}
-          className={handleClass}
+          style={{ background: '#f5b83d' }}
           aria-label="Sortie de l'outil Fichiers"
         />
       }
     >
-      <p>
-        Dossier : <code>{data.root}</code>
-      </p>
-      <p className="truncate">Extensions : {(data.extensions ?? []).join(' ') || 'aucune'}</p>
-      <p>
-        Écriture {yesNo(data.allow_write)} · suppression {yesNo(data.allow_delete)}
-      </p>
-      <p>Validation humaine : {yesNo(data.human_review)}</p>
+      <NodeRow label="Dossier">
+        <code className="font-mono">{data.root}</code>
+      </NodeRow>
+      <NodeRow label="Extensions">{(data.extensions ?? []).join(' ') || 'aucune'}</NodeRow>
+      <div className="flex flex-wrap gap-1 pt-1">
+        <Flag on={data.allow_write} label="écriture" />
+        <Flag on={data.allow_delete} label="suppression" />
+        <Flag on={data.human_review} label="validation" />
+      </div>
     </BaseNode>
   )
 }
@@ -157,12 +170,12 @@ export function OutputNode({ id, data, selected }: NodeProps<OutputFlowNode>) {
           type="target"
           id={HANDLES.in}
           position={Position.Left}
-          className={handleClass}
+          style={{ background: '#22d3ee' }}
           aria-label="Entrée de la sortie"
         />
       }
     >
-      <p>Format : {data.format}</p>
+      <NodeRow label="Format">{data.format === 'markdown' ? 'Markdown' : 'Texte brut'}</NodeRow>
     </BaseNode>
   )
 }
