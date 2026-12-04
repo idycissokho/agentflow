@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { exampleWorkflow } from '@/test/fixtures'
 import { ev, resetSeq } from '@/test/events'
 
+import { useCanvasStore } from './canvasStore'
 import { useRunStore } from './runStore'
 
 const run = () => useRunStore.getState()
@@ -123,5 +125,75 @@ describe('run store', () => {
 
     run().newConversation()
     expect([run().threadId, run().messages]).toEqual([null, []])
+  })
+
+  it('builds the processing chain with readable labels', () => {
+    useCanvasStore.getState().load(exampleWorkflow(), 1)
+    for (const e of [
+      ev('node_start', 'agent'),
+      ev('node_end', 'agent'),
+      ev('tool_call', 'excel', {
+        tool_call_id: 'r1',
+        tool: 'excel_lire_plage',
+        args: { feuille: 'Infos', plage: 'A1:C9' },
+      }),
+      ev('tool_call', 'excel', WRITE),
+      ev('interrupt', 'agent', { actions: [{ ...WRITE, description: 'Écrit' }] }),
+    ]) {
+      run().applyEvent(e)
+    }
+    expect(run().steps.map((st) => [st.label, st.state])).toEqual([
+      ['Message reçu', 'done'],
+      ["L'agent réfléchit", 'done'],
+      ['Excel · lire « Infos » A1:C9', 'queued'],
+      ['Excel · écrire des cellules', 'waiting'],
+    ])
+
+    for (const e of [
+      ev('node_start', 'excel'),
+      ev('tool_result', 'excel', {
+        tool_call_id: 'r1',
+        tool: 'excel_lire_plage',
+        result: '{}',
+        is_error: false,
+      }),
+      ev('node_end', 'excel'),
+      ev('tool_result', 'excel', {
+        tool_call_id: 'w1',
+        tool: 'excel_ecrire_cellules',
+        result: 'refusé',
+        is_error: true,
+      }),
+      ev('node_start', 'out'),
+      ev('message', 'out', { content: 'ok' }),
+      ev('node_end', 'out'),
+      ev('end', null, { status: 'completed' }),
+    ]) {
+      run().applyEvent(e)
+    }
+    expect(
+      run()
+        .steps.slice(2)
+        .map((st) => [st.label, st.state]),
+    ).toEqual([
+      ['Excel · lire « Infos » A1:C9', 'done'],
+      ['Excel · écrire des cellules', 'error'],
+      ['Réponse rédigée', 'done'],
+      ['Terminé', 'done'],
+    ])
+  })
+
+  it('closes the chain with a failure step', () => {
+    run().applyEvent(ev('error', null, { message: 'x' }))
+    run().applyEvent(ev('end', null, { status: 'failed' }))
+
+    expect(
+      run()
+        .steps.slice(-2)
+        .map((st) => [st.label, st.state]),
+    ).toEqual([
+      ['Erreur', 'error'],
+      ['Échec', 'error'],
+    ])
   })
 })

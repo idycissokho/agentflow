@@ -7,6 +7,8 @@ import { create } from 'zustand'
 import type { RunDetail, RunEvent } from '@/api/client'
 import type { NodeStatus } from '@/features/canvas/nodes/BaseNode'
 
+import { useCanvasStore } from './canvasStore'
+
 export type RunStatus =
   'idle' | 'starting' | 'running' | 'awaiting_decision' | 'completed' | 'failed' | 'cancelled'
 
@@ -27,6 +29,44 @@ export interface TraceEntry {
   isError: boolean
 }
 
+export type StepState = 'queued' | 'running' | 'waiting' | 'done' | 'error'
+
+/** One line of the processing chain shown under the canvas. */
+export interface RunStep {
+  id: string
+  label: string
+  state: StepState
+  nodeId: string | null
+  kind: 'message' | 'think' | 'tool' | 'answer' | 'end'
+}
+
+/** Canvas block type of a node id (the reducer uses it to name the steps). */
+export type KindOf = (nodeId: string | null) => string | undefined
+
+const TOOL_LABELS: Record<string, (a: Record<string, unknown>) => string> = {
+  excel_lister_feuilles: (a) => `Excel · lister les feuilles de ${str(a.fichier)}`,
+  excel_lire_plage: (a) => `Excel · lire « ${str(a.feuille)} » ${str(a.plage)}`,
+  excel_ecrire_cellules: (a) =>
+    a.feuille ? `Excel · écrire dans « ${str(a.feuille)} »` : 'Excel · écrire des cellules',
+  excel_ajouter_feuille: (a) => `Excel · ajouter la feuille « ${str(a.nom)} »`,
+  excel_creer_classeur: (a) => `Excel · créer ${str(a.fichier)}`,
+  fs_lister: (a) => `Fichiers · lister ${str(a.dossier ?? '.')}`,
+  fs_lire_texte: (a) => `Fichiers · lire ${str(a.fichier)}`,
+  fs_ecrire_texte: (a) => `Fichiers · écrire ${str(a.fichier)}`,
+  fs_creer_dossier: (a) => `Fichiers · créer le dossier ${str(a.dossier)}`,
+  fs_deplacer: (a) => `Fichiers · déplacer ${str(a.source)} → ${str(a.destination)}`,
+  fs_supprimer: (a) => `Fichiers · supprimer ${str(a.fichier)}`,
+}
+
+function str(value: unknown): string {
+  return typeof value === 'string' ? value : value === undefined ? '' : JSON.stringify(value)
+}
+
+/** Human label of a tool call ("Excel · lire « Infos » A1:C9"). */
+export function toolLabel(tool: string, args: Record<string, unknown>): string {
+  return TOOL_LABELS[tool]?.(args) ?? tool
+}
+
 export interface PendingAction {
   tool_call_id: string
   tool: string
@@ -43,6 +83,7 @@ export interface RunSnapshot {
   messages: ChatMessage[]
   trace: TraceEntry[]
   pending: PendingAction[]
+  steps: RunStep[]
 }
 
 interface RunState extends RunSnapshot {
@@ -72,14 +113,132 @@ const idleRun = {
   lastSeq: 0,
   nodeStatus: {},
   pending: [],
+  steps: [] as RunStep[],
 }
 
+const MESSAGE_STEP: RunStep = {
+  id: 'message',
+  label: 'Message reçu',
+  state: 'done',
+  nodeId: null,
+  kind: 'message',
+}
+
+/** Block type of a canvas node, read from the canvas store. */
+const canvasKind: KindOf = (nodeId) =>
+  useCanvasStore.getState().nodes.find((n) => n.id === nodeId)?.type
+
 /** Pure reduction of one SSE event (shared by the live stream and the history replay). */
-export function reduceEvent(s: RunSnapshot, event: RunEvent): Partial<RunSnapshot> {
+const setStep = (steps: RunStep[], match: (s: RunStep) => boolean, state: StepState) => {
+  let index = -1
+  steps.forEach((step, i) => {
+    if (match(step)) index = i
+  })
+  return index < 0 ? steps : steps.map((step, i) => (i === index ? { ...step, state } : step))
+}
+
+/** Processing-chain steps for one event (pure). */
+function reduceSteps(steps: RunStep[], event: RunEvent, kindOf: KindOf): RunStep[] {
+  const payload = record(event.payload)
+  const node = event.node_id ?? null
+  const kind = kindOf(node)
+  switch (event.event) {
+    case 'node_start':
+      if (kind === 'agent') {
+        return [
+          ...steps,
+          {
+            id: `think-${event.seq}`,
+            label: "L'agent réfléchit",
+            state: 'running',
+            nodeId: node,
+            kind: 'think',
+          },
+        ]
+      }
+      if (kind === 'output') {
+        return [
+          ...steps,
+          {
+            id: 'answer',
+            label: 'Réponse rédigée',
+            state: 'running',
+            nodeId: node,
+            kind: 'answer',
+          },
+        ]
+      }
+      return setStep(
+        steps,
+        (st) => st.nodeId === node && (st.state === 'queued' || st.state === 'waiting'),
+        'running',
+      )
+    case 'node_end':
+      return kind === 'agent' || kind === 'output'
+        ? setStep(steps, (st) => st.nodeId === node && st.state === 'running', 'done')
+        : steps
+    case 'tool_call':
+      return [
+        ...steps,
+        {
+          id: text(payload.tool_call_id),
+          label: toolLabel(text(payload.tool), record(payload.args)),
+          state: 'queued',
+          nodeId: node,
+          kind: 'tool',
+        },
+      ]
+    case 'interrupt': {
+      const ids = new Set(
+        (Array.isArray(payload.actions) ? (payload.actions as PendingAction[]) : []).map(
+          (a) => a.tool_call_id,
+        ),
+      )
+      return steps.map((st) => (ids.has(st.id) ? { ...st, state: 'waiting' } : st))
+    }
+    case 'tool_result': {
+      const id = text(payload.tool_call_id)
+      return steps.map((st) =>
+        st.id === id ? { ...st, state: payload.is_error === true ? 'error' : 'done' } : st,
+      )
+    }
+    case 'error':
+      return [
+        ...steps,
+        { id: `error-${event.seq}`, label: 'Erreur', state: 'error', nodeId: null, kind: 'end' },
+      ]
+    case 'end': {
+      const ok = payload.status === 'completed'
+      return [
+        ...steps.map((st) =>
+          st.state === 'running' ? { ...st, state: ok ? 'done' : 'error' } : st,
+        ),
+        {
+          id: 'end',
+          label: ok ? 'Terminé' : payload.status === 'cancelled' ? 'Annulé' : 'Échec',
+          state: ok ? 'done' : 'error',
+          nodeId: null,
+          kind: 'end',
+        },
+      ] as RunStep[]
+    }
+    default:
+      return steps
+  }
+}
+
+export function reduceEvent(
+  s: RunSnapshot,
+  event: RunEvent,
+  kindOf: KindOf = () => undefined,
+): Partial<RunSnapshot> {
   if (event.run_id !== s.runId || event.seq <= s.lastSeq) return {} // replay or stale run
   const payload = record(event.payload)
   const node = event.node_id ?? null
-  const next: Partial<RunSnapshot> = { lastSeq: event.seq }
+  const next: Partial<RunSnapshot> = {
+    lastSeq: event.seq,
+    steps: reduceSteps(s.steps, event, kindOf),
+  }
   const light = (id: string | null, status: NodeStatus) =>
     id ? { ...(next.nodeStatus ?? s.nodeStatus), [id]: status } : (next.nodeStatus ?? s.nodeStatus)
 
@@ -172,6 +331,7 @@ export const useRunStore = create<RunState>()((set) => ({
       ...idleRun,
       status: 'starting',
       trace: [],
+      steps: [MESSAGE_STEP],
       messages: [
         ...s.messages,
         { id: `u-${Date.now()}`, role: 'user', content: message, format: 'text' },
@@ -194,7 +354,7 @@ export const useRunStore = create<RunState>()((set) => ({
   },
 
   applyEvent: (event) => {
-    set((s) => reduceEvent(s, event))
+    set((s) => reduceEvent(s, event, canvasKind))
   },
 
   replay: (detail) => {
@@ -204,11 +364,14 @@ export const useRunStore = create<RunState>()((set) => ({
       threadId: detail.thread_id,
       status: 'running',
       trace: [],
+      steps: [MESSAGE_STEP],
       messages: [
         { id: `u-${detail.run_id}`, role: 'user', content: detail.message, format: 'text' },
       ],
     }
-    for (const event of detail.events) state = { ...state, ...reduceEvent(state, event) }
+    for (const event of detail.events) {
+      state = { ...state, ...reduceEvent(state, event, canvasKind) }
+    }
     set({ ...state, status: detail.status as RunStatus })
   },
 
@@ -220,6 +383,6 @@ export const useRunStore = create<RunState>()((set) => ({
   },
 
   newConversation: () => {
-    set({ ...idleRun, threadId: null, messages: [], trace: [] })
+    set({ ...idleRun, threadId: null, messages: [], trace: [], steps: [] })
   },
 }))
