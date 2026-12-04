@@ -15,6 +15,7 @@ import {
   type InputForm,
   type OutputForm,
 } from '@/schemas/blocks'
+import { useServerConfig } from '@/api/queries'
 import { useCanvasStore } from '@/store/canvasStore'
 
 import { Checkbox, Field } from './fields'
@@ -69,9 +70,14 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
     },
     update,
   )
+  const server = useServerConfig().data
+  const serverModel = server?.llm_model ?? ''
   return (
     <div className="space-y-3">
-      <Field label="Fournisseur" hint="Automatique : déduit du nom du modèle (gemini-* → Google).">
+      <Field
+        label="Fournisseur"
+        hint={`Automatique : celui du serveur (${server?.llm_provider ?? '…'}), ou déduit du nom du modèle.`}
+      >
         {(id, d) => (
           <select
             id={id}
@@ -79,7 +85,7 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
             className={inputClass}
             {...register('provider', { setValueAs: (v: string) => (v === '' ? null : v) })}
           >
-            <option value="">Automatique</option>
+            <option value="">Automatique{server ? ` (${server.llm_provider})` : ''}</option>
             <option value="google">Google (Gemini)</option>
             <option value="groq">GroqCloud</option>
             <option value="ollama">Ollama (local)</option>
@@ -89,20 +95,28 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
       <Field
         label="Modèle"
         error={errors.model?.message}
-        hint={data.model ? undefined : 'Obligatoire pour lancer l’agent (ex. gemini-2.5-flash).'}
+        hint={
+          serverModel
+            ? `Laissez vide pour utiliser le modèle du serveur : ${serverModel} (LLM_MODEL dans .env).`
+            : 'Aucun modèle par défaut sur le serveur : renseignez-en un (ex. gemini-2.5-flash).'
+        }
       >
         {(id, d) => (
           <input
             id={id}
             aria-describedby={d}
             className={inputClass}
-            placeholder="gemini-2.5-flash"
+            placeholder={serverModel ? `${serverModel} (automatique)` : 'gemini-2.5-flash'}
             {...register('model')}
           />
         )}
       </Field>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Température" error={errors.temperature?.message}>
+        <Field
+          label="Température"
+          error={errors.temperature?.message}
+          hint="0 = précis et constant · 2 = créatif"
+        >
           {(id, d) => (
             <input
               id={id}
@@ -117,7 +131,11 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
             />
           )}
         </Field>
-        <Field label="Itérations max" error={errors.max_iterations?.message}>
+        <Field
+          label="Itérations max"
+          error={errors.max_iterations?.message}
+          hint="Nombre d'allers-retours maximum"
+        >
           {(id, d) => (
             <input
               id={id}
@@ -132,6 +150,12 @@ export function AgentForm({ nodeId, data }: { nodeId: string; data: AgentData })
           )}
         </Field>
       </div>
+      <p className="rounded-md border border-leaf-200 bg-leaf-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
+        <b className="text-leaf-700">La température</b> règle la part de hasard dans les réponses. À{' '}
+        <b>0</b>, le modèle choisit toujours la formulation la plus probable : réponses stables,
+        idéal pour des calculs et des fichiers. Plus elle monte (jusqu'à 2), plus il varie et «
+        invente » : utile pour rédiger, risqué pour compter.
+      </p>
       <Field
         label="Prompt système"
         hint="Règles métier, ton, méthode. Ne mettez jamais de clé ici."

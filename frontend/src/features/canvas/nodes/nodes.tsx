@@ -9,6 +9,7 @@ import {
   type InputFlowNode,
   type OutputFlowNode,
 } from '@/lib/blocks'
+import { useServerConfig } from '@/api/queries'
 import { useNodeDecorations } from '@/store/selectors'
 
 import { BaseNode, Flag, NodeRow } from './BaseNode'
@@ -26,12 +27,11 @@ export function InputNode({ id, data, selected }: NodeProps<InputFlowNode>) {
           type="source"
           id={HANDLES.out}
           position={Position.Right}
-          style={{ background: '#34d399' }}
           aria-label="Sortie de l'entrée"
         />
       }
     >
-      <p className="line-clamp-2 italic text-slate-400">
+      <p className="line-clamp-2 text-slate-600 italic">
         « {data.welcome_message || 'Message de l’utilisateur'} »
       </p>
     </BaseNode>
@@ -40,6 +40,9 @@ export function InputNode({ id, data, selected }: NodeProps<InputFlowNode>) {
 
 export function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
   const deco = useNodeDecorations(id)
+  const server = useServerConfig().data
+  const serverModel = server?.llm_model
+  const serverProvider = server?.llm_provider
   return (
     <BaseNode
       type="agent"
@@ -52,14 +55,12 @@ export function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
             type="target"
             id={HANDLES.agentIn}
             position={Position.Left}
-            style={{ background: '#a6e33c' }}
             aria-label="Entrée de l'agent"
           />
           <Handle
             type="source"
             id={HANDLES.agentOut}
             position={Position.Right}
-            style={{ background: '#a6e33c' }}
             aria-label="Sortie de l'agent"
           />
           <Handle
@@ -74,22 +75,33 @@ export function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
     >
       <NodeRow label="Modèle">
         {data.model ? (
-          <code className="font-mono text-slate-200">{data.model}</code>
+          <code className="font-mono">{data.model}</code>
+        ) : serverModel ? (
+          <span title="Modèle du serveur (LLM_MODEL)">
+            <code className="font-mono">{serverModel}</code>{' '}
+            <span className="font-normal text-leaf-600">auto</span>
+          </span>
         ) : (
-          <span className="text-rose-400">aucun modèle</span>
+          <span className="text-rose-600">à définir</span>
         )}
       </NodeRow>
-      <NodeRow label="Fournisseur">{data.provider ?? 'automatique'}</NodeRow>
+      <NodeRow label="Fournisseur">
+        {data.provider ?? (
+          <>
+            {serverProvider ?? '…'} <span className="font-normal text-leaf-600">auto</span>
+          </>
+        )}
+      </NodeRow>
       <div className="flex flex-wrap gap-1 pt-1">
-        <span className="af-chip border-white/10 bg-white/[0.03] text-slate-400">
-          T° {data.temperature}
+        <span className="af-chip border-mist-200 bg-white text-slate-600">
+          température {data.temperature}
         </span>
-        <span className="af-chip border-white/10 bg-white/[0.03] text-slate-400">
-          {data.max_iterations} itér.
+        <span className="af-chip border-mist-200 bg-white text-slate-600">
+          {data.max_iterations} itérations max
         </span>
         <Flag on={data.memory} label="mémoire" />
       </div>
-      <p className="pt-1.5 text-center text-[9px] font-semibold tracking-[0.25em] text-violet-300/80 uppercase">
+      <p className="pt-1.5 text-center text-[9px] font-semibold tracking-[0.2em] text-leaf-600 uppercase">
         outils
       </p>
     </BaseNode>
@@ -109,7 +121,6 @@ export function ExcelToolNode({ id, data, selected }: NodeProps<ExcelFlowNode>) 
           type="source"
           id={HANDLES.out}
           position={Position.Top}
-          style={{ background: '#22c55e' }}
           aria-label="Sortie de l'outil Excel"
         />
       }
@@ -139,7 +150,6 @@ export function FsToolNode({ id, data, selected }: NodeProps<FsFlowNode>) {
           type="source"
           id={HANDLES.out}
           position={Position.Top}
-          style={{ background: '#f5b83d' }}
           aria-label="Sortie de l'outil Fichiers"
         />
       }
@@ -170,7 +180,6 @@ export function OutputNode({ id, data, selected }: NodeProps<OutputFlowNode>) {
           type="target"
           id={HANDLES.in}
           position={Position.Left}
-          style={{ background: '#22d3ee' }}
           aria-label="Entrée de la sortie"
         />
       }
