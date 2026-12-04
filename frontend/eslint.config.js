@@ -28,6 +28,11 @@ export default tseslint.config(
     },
   },
   {
+    // Icon set: an object of tiny SVG components; a full reload on edit is fine here.
+    files: ['src/lib/icons.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
